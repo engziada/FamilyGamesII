@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألعاب العيلة - متعة مع العائلة</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    
+    <!-- Preconnect to external domains for faster handshakes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    
+    <!-- Fonts with font-display:swap for faster rendering -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@300;400;600;800&family=Lemonada:wght@300;400;700&display=swap&font-display=swap">
+    
+    <!-- Critical CSS loaded synchronously -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    
+    <!-- Design System Tokens -->
+    <link rel="stylesheet" href="/static/css/tokens.css">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <!-- Non-critical CSS loaded asynchronously -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
+    
+    <!-- Convex URL for client initialization -->
+    <script>
+      window.__CONVEX_URL__ = "https://ardent-axolotl-586.eu-west-1.convex.cloud";
+    </script>
+    <!-- Convex Browser SDK - loaded synchronously to ensure availability before other scripts -->
+    <script src="https://unpkg.com/convex@1.33.0/dist/browser.bundle.js"></script>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
+    <!-- Dark mode toggle (top-left corner) -->
+    <button id="dark-mode-toggle" class="btn btn-sm position-fixed" style="top: 10px; left: 10px; z-index: 1050; opacity: 0.7;"
+      title="تبديل الوضع الداكن">
+      <i class="fas fa-moon"></i>
+    </button>
+    <script>
+      (function() {
+        const saved = localStorage.getItem('theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        document.addEventListener('DOMContentLoaded', function() {
+          const btn = document.getElementById('dark-mode-toggle');
+          if (!btn) return;
+          function updateIcon() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            btn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+          }
+          updateIcon();
+          btn.addEventListener('click', function() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            updateIcon();
+          });
+        });
+      })();
+    </script>
+    <main id="main-content">
+    
+<div class="container py-4">
+    <!-- Hero Section with Clear CTA -->
+    <header class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-2" style="color: var(--primary);">ألعاب العيلة</h1>
+        <p class="lead text-muted mb-4">العب مع العائلة والأصدقاء</p>
+        
+        <!-- Primary Action: Join or Create -->
+        <div class="d-flex justify-content-center mb-4">
+            <button class="btn btn-success btn-lg px-5" id="btn-quick-join" style="min-width: 200px;">
+                <i class="fas fa-sign-in-alt me-2"></i> انضم لغرفة
+            </button>
+        </div>
+    </header>
+
+    <!-- Game Categories with Progressive Disclosure -->
+    <section class="mb-5">
+        <h2 class="h4 mb-3 d-flex align-items-center gap-2">
+            <i class="fas fa-star text-warning"></i>
+            ألعاب الأكثر شعبية
+        </h2>
+        <div class="row g-3">
+            <!-- Featured Games (Top 2-3) -->
+            
+            
+                
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 game-card game-card-featured animate__animated animate__fadeInUp" data-game-type="charades">
+                        <div class="card-body text-center d-flex flex-column p-3">
+                            <div class="featured-game-icon mb-2">
+                                <i class="fas fa-mask text-primary"></i>
+                            </div>
+                            <h5 class="card-title featured-card-title mb-1">بدون كلام</h5>
+                            <p class="text-muted featured-card-meta mb-3 flex-grow-1">
+                                على الشاشة • 2-8 لاعبين
+                            </p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary featured-card-btn flex-grow-1 create-game-btn" data-game-type="charades">
+                                    <i class="fas fa-play me-1"></i> ابدأ
+                                </button>
+                                <button class="btn btn-outline-secondary featured-card-rules-btn rules-btn" data-game-type="charades" aria-label="قواعد بدون كلام">
+                                    <i class="fas fa-question-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            
+                
+            
+                
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 game-card game-card-featured animate__animated animate__fadeInUp" data-game-type="trivia">
+                        <div class="card-body text-center d-flex flex-column p-3">
+                            <div class="featured-game-icon mb-2">
+                                <i class="fas fa-lightbulb text-primary"></i>
+                            </div>
+                            <h5 class="card-title featured-card-title mb-1">بنك المعلومات</h5>
+                            <p class="text-muted featured-card-meta mb-3 flex-grow-1">
+                                على الشاشة • 2-8 لاعبين
+                            </p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary featured-card-btn flex-grow-1 create-game-btn" data-game-type="trivia">
+                                    <i class="fas fa-play me-1"></i> ابدأ
+                                </button>
+                                <button class="btn btn-outline-secondary featured-card-rules-btn rules-btn" data-game-type="trivia" aria-label="قواعد بنك المعلومات">
+                                    <i class="fas fa-question-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            
+                
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 game-card game-card-featured animate__animated animate__fadeInUp" data-game-type="rapid_fire">
+                        <div class="card-body text-center d-flex flex-column p-3">
+                            <div class="featured-game-icon mb-2">
+                                <i class="fas fa-bolt text-primary"></i>
+                            </div>
+                            <h5 class="card-title featured-card-title mb-1">الأسئلة السريعة</h5>
+                            <p class="text-muted featured-card-meta mb-3 flex-grow-1">
+                                على الشاشة • 2-8 لاعبين
+                            </p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary featured-card-btn flex-grow-1 create-game-btn" data-game-type="rapid_fire">
+                                    <i class="fas fa-play me-1"></i> ابدأ
+                                </button>
+                                <button class="btn btn-outline-secondary featured-card-rules-btn rules-btn" data-game-type="rapid_fire" aria-label="قواعد الأسئلة السريعة">
+                                    <i class="fas fa-question-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+        </div>
+    </section>
+
+    <!-- All Games Grid (Collapsible) -->
+    <section class="mb-4">
+        <details open>
+            <summary class="h5 mb-3 d-flex align-items-center gap-2 cursor-pointer" style="cursor: pointer;">
+                <i class="fas fa-th-large text-secondary"></i>
+                كل الألعاب
+                <span class="badge bg-light text-muted ms-auto">9 لعبة</span>
+            </summary>
+            <div class="row g-3 mt-2">
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-mask text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">بدون كلام</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="charades">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="charades">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card opacity-50" style="position:relative;overflow:hidden;">
+                        
+                        <div class="position-absolute" style="top:12px;right:-35px;transform:rotate(45deg);background:var(--danger);color:#fff;padding:2px 40px;font-size:0.7rem;font-weight:700;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.2);">
+                            تحت الصيانة
+                        </div>
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-paint-brush text-muted"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">ارسم وخمن</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-secondary w-100" disabled>
+                                    <i class="fas fa-wrench"></i>
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-lightbulb text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">بنك المعلومات</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="trivia">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="trivia">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-bolt text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">الأسئلة السريعة</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="rapid_fire">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="rapid_fire">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-question-circle text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">عشرين سؤال</h6>
+                            
+                            <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="twenty_questions">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="twenty_questions">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-brain text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">الألغاز</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="riddles">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="riddles">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-bus text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">أتوبيس كومبليت</h6>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="bus_complete">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="bus_complete">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-user-secret text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">من أنا؟</h6>
+                            
+                            <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="who_am_i">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="who_am_i">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
+                        
+                        <div class="card-body text-center d-flex flex-column mini-card-body">
+                            <div class="mini-game-icon mb-1">
+                                <i class="fas fa-gavel text-secondary"></i>
+                            </div>
+                            <h6 class="mini-card-title mb-1">مين يزوّد؟</h6>
+                            
+                            <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
+                            
+                            <div class="mt-auto mini-card-actions">
+                                
+                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="meen_yazood">
+                                    لعبة جديدة
+                                </button>
+                                <button class="btn mini-card-link rules-btn" data-game-type="meen_yazood">
+                                    كيف تلعب؟
+                                </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </details>
+    </section>
+</div>
+
+<!-- Quick Join Modal -->
+<div class="modal fade" id="quickJoinModal" tabindex="-1" aria-labelledby="quickJoinModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="quickJoinModalLabel"><i class="fas fa-sign-in-alt text-success me-2"></i> انضم لغرفة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body text-center">
+                <input type="hidden" id="join-room-id">
+                <div id="join-room-preview" class="alert alert-info d-none mb-3"></div>
+                <div id="join-error" class="alert alert-danger d-none mb-3" role="alert" aria-live="assertive"></div>
+                
+                <div class="mb-4">
+                    <label class="form-label small text-muted">أدخل رقم الغرفة أو الصق الرابط</label>
+                    <input type="text" id="join-room-code" class="form-control form-control-lg text-center" 
+                           style="font-size: 1.5rem; letter-spacing: 6px;" 
+                           placeholder="XXXX" maxlength="50" inputmode="numeric" autofocus>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">اسمك</label>
+                    <input type="text" id="join-name" class="form-control text-end" 
+                           placeholder="اكتب اسمك هنا..." dir="rtl">
+                </div>
+                <div id="join-avatar-picker-slot"></div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-success btn-lg px-5" id="btn-join-confirm">
+                    <i class="fas fa-arrow-left me-2"></i> انضم الآن
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Game Modal -->
+<div class="modal fade" id="createGameModal" tabindex="-1" aria-labelledby="createGameModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createGameModalLabel">إنشاء غرفة جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modal-game-type">
+                <div id="create-error" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
+                <div class="mb-3">
+                    <label for="host-name" class="form-label">اسمك</label>
+                    <input type="text" id="host-name" class="form-control text-end" placeholder="اكتب اسمك هنا..." dir="rtl" autofocus>
+                </div>
+                <div id="avatar-picker-slot"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" id="btn-create-room">
+                    <i class="fas fa-plus"></i> أنشئ الغرفة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1100;" aria-live="polite" aria-atomic="true"></div>
+
+    </main>
+    <!-- Core JS modules -->
+    <script>
+      // Save Convex bundle exports before convexClient.js redeclares the 'convex' name.
+      // The bundle sets: var convex = { ConvexClient, ConvexHttpClient, anyApi }
+      window.ConvexClientClass = convex.ConvexClient;
+      window.api = convex.anyApi;
+    </script>
+    <script src="/static/js/convexClient.js"></script>
+    <script src="/static/js/gameUI.js"></script>
+    <script src="/static/js/timer.js"></script>
+    <script src="/static/js/sound.js"></script>
+    <script src="/static/js/reactions.js"></script>
+    <script src="/static/js/enhancements.js"></script>
+    
+<script src="/static/js/lobby.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Init Convex client
+  convex.init(window.__CONVEX_URL__);
+
+  // Avatar pickers
+  const getAvatar = enhancements.createAvatarPicker('host-name');
+  const getJoinAvatar = enhancements.createAvatarPicker('join-name');
+
+  // ── Quick Join Flow ────────────────────────────────────────────────
+  const quickJoinModal = new bootstrap.Modal(document.getElementById('quickJoinModal'));
+  const quickJoinBtn = document.getElementById('btn-quick-join');
+  
+  if (quickJoinBtn) {
+    quickJoinBtn.addEventListener('click', () => {
+      quickJoinModal.show();
+      setTimeout(() => document.getElementById('join-room-code')?.focus(), 300);
+    });
+  }
+
+  // ── Create Game Buttons ────────────────────────────────────────────
+  document.querySelectorAll('.create-game-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gameType = btn.dataset.gameType;
+      const gameCard = btn.closest('.game-card, .card');
+      const gameTitle = gameCard?.querySelector('.card-title')?.textContent || 'لعبة جديدة';
+      
+      document.getElementById('modal-game-type').value = gameType;
+      document.getElementById('createGameModalLabel').textContent = gameTitle + ' — غرفة جديدة';
+      document.getElementById('create-error').classList.add('d-none');
+      new bootstrap.Modal(document.getElementById('createGameModal')).show();
+    });
+  });
+
+  // ── Create Room Action ─────────────────────────────────────────────
+  document.getElementById('btn-create-room').addEventListener('click', async () => {
+    const gameType = document.getElementById('modal-game-type').value;
+    const playerName = document.getElementById('host-name').value.trim();
+    const avatar = getAvatar();
+    const errEl = document.getElementById('create-error');
+
+    if (!playerName) {
+      errEl.textContent = 'اكتب اسمك للاستمرار';
+      errEl.classList.remove('d-none');
+      document.getElementById('host-name').focus();
+      return;
+    }
+
+    try {
+      errEl.classList.add('d-none');
+      const roomId = await lobby.createRoom(gameType, playerName, {});
+      await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar });
+      lobby.navigateToGame(roomId, playerName, gameType);
+    } catch (e) {
+      errEl.textContent = e.message || 'حدث خطأ. حاول مرة أخرى.';
+      errEl.classList.remove('d-none');
+    }
+  });
+
+  // Enter key on name input
+  document.getElementById('host-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-create-room').click();
+  });
+
+  // ── Rules Buttons ──────────────────────────────────────────────────
+  document.querySelectorAll('.rules-btn').forEach(btn => {
+    btn.addEventListener('click', () => enhancements.showGameRules(btn.dataset.gameType));
+  });
+
+  // ── Join Flow ────────────────────────────────────────────────────────
+  function extractRoomId(input) {
+    const urlMatch = input.match(/\/game\/([^?#\s]+)/);
+    return urlMatch ? urlMatch[1] : input.trim();
+  }
+
+  async function handleJoin(roomId) {
+    const joinName = document.getElementById('join-name');
+    const errEl = document.getElementById('join-error');
+    const previewEl = document.getElementById('join-room-preview');
+
+    errEl.classList.add('d-none');
+    previewEl.classList.add('d-none');
+
+    // Resolve short code
+    if (/^\d{4,5}$/.test(roomId)) {
+      try {
+        const result = await lobby.getRoomByCode(roomId);
+        if (!result) {
+          gameUI.showToast('رقم الغرفة غير موجود. تأكد من الرقم وحاول مجدداً.', 'error');
+          return;
+        }
+        roomId = result.roomId;
+      } catch (e) {
+        gameUI.showToast('تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.', 'error');
+        return;
+      }
+    }
+
+    document.getElementById('join-room-id').value = roomId;
+
+    // Fetch preview
+    try {
+      const preview = await lobby.getRoomPreview(roomId);
+      if (preview) {
+        const blocked = !preview.joinAllowed 
+          ? `<br><span class="text-danger"><i class="fas fa-ban me-1"></i>${preview.joinBlockReason}</span>` 
+          : '';
+        previewEl.innerHTML = `<i class="fas fa-gamepad text-success me-2"></i><strong>${preview.gameTitle}</strong> — ${preview.playersCount} لاعبين${blocked}`;
+        previewEl.classList.remove('d-none');
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  // Quick join from input
+  document.getElementById('join-room-code')?.addEventListener('input', async (e) => {
+    const val = e.target.value.trim();
+    if (val.length >= 4) {
+      await handleJoin(extractRoomId(val));
+    }
+  });
+
+  // Confirm join
+  document.getElementById('btn-join-confirm').addEventListener('click', async () => {
+    let roomId = document.getElementById('join-room-id').value || 
+                 extractRoomId(document.getElementById('join-room-code')?.value || '');
+    const playerName = document.getElementById('join-name').value.trim();
+    const errEl = document.getElementById('join-error');
+
+    if (!playerName) {
+      errEl.textContent = 'اكتب اسمك للاستمرار';
+      errEl.classList.remove('d-none');
+      document.getElementById('join-name').focus();
+      return;
+    }
+
+    // Resolve short code if needed
+    if (/^\d{4,5}$/.test(roomId)) {
+      try {
+        const result = await lobby.getRoomByCode(roomId);
+        if (!result) {
+          errEl.textContent = 'رقم الغرفة غير موجود. تأكد من الرقم وحاول مجدداً.';
+          errEl.classList.remove('d-none');
+          return;
+        }
+        roomId = result.roomId;
+      } catch (e) {
+        errEl.textContent = 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+    }
+
+    try {
+      errEl.classList.add('d-none');
+      const preview = await lobby.getRoomPreview(roomId);
+      if (!preview) {
+        errEl.textContent = 'الغرفة غير موجودة أو انتهت. تأكد من الرابط وحاول مجدداً.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+      
+      await lobby.joinRoom(roomId, playerName);
+      const joinAvatar = getJoinAvatar();
+      if (joinAvatar) {
+        await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar: joinAvatar });
+      }
+      lobby.navigateToGame(roomId, playerName, preview.gameType);
+    } catch (e) {
+      errEl.textContent = e.message || 'حدث خطأ. حاول مرة أخرى.';
+      errEl.classList.remove('d-none');
+    }
+  });
+
+  document.getElementById('join-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-join-confirm').click();
+  });
+
+  // ── URL Parameter Auto-Join ──────────────────────────────────────────
+  const urlParams = new URLSearchParams(window.location.search);
+  const joinRoomId = urlParams.get('join');
+  if (joinRoomId) {
+    document.getElementById('join-room-code').value = joinRoomId;
+    quickJoinModal.show();
+    handleJoin(joinRoomId);
+  }
+});
+</script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
