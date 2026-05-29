@@ -17,16 +17,11 @@ load_dotenv()
 load_dotenv('.env.local', override=True)
 
 # ── Logging ─────────────────────────────────────────────────────────────
-if not os.path.exists('logs'):
-    os.makedirs('logs')
-
+# Use console-only logging for container/serverless environments.
+# Fly.io captures stdout/stderr automatically.
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s %(levelname)s: %(message)s',
-    handlers=[
-        logging.FileHandler(os.path.join('logs', 'app.log'), encoding='utf-8'),
-        logging.StreamHandler()
-    ]
+    format='%(asctime)s %(levelname)s: %(message)s'
 )
 logger = logging.getLogger(__name__)
 
@@ -98,15 +93,18 @@ def api_catalog():
 # ── Main ────────────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
+    port = int(os.getenv('PORT', 5005))
+    host = os.getenv('HOST', '127.0.0.1')
+
     logger.info('=' * 50)
     logger.info('Family Games II Server Starting (HTTP-only)')
     logger.info('Real-time logic handled by Convex')
-    logger.info('Running on http://127.0.0.1:5005')
+    logger.info(f'Running on http://{host}:{port}')
     logger.info('Press Ctrl+C to stop')
     logger.info('=' * 50)
 
     try:
-        app.run(host='127.0.0.1', port=5005, debug=True)
+        app.run(host=host, port=port, debug=True)
     except KeyboardInterrupt:
         logger.info('\nShutting down server...')
         sys.exit(0)

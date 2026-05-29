@@ -2,7 +2,7 @@
 Data Manager Service
 Handles caching, pre-fetching, and item distribution for all game types.
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional
 from models.game_items import GameItem, RoomItemUsage, get_session, init_db, compute_content_hash
 import random
@@ -66,7 +66,7 @@ class DataManager:
             # Mark items as used in this room
             for item in items:
                 # Update item usage
-                item.last_used = datetime.utcnow()
+                item.last_used = datetime.now(timezone.utc)
                 item.use_count += 1
                 
                 # Track room usage
@@ -179,7 +179,7 @@ class DataManager:
         """Remove room usage records older than specified days"""
         session = get_session()
         try:
-            cutoff_date = datetime.utcnow() - timedelta(days=days)
+            cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
             session.query(RoomItemUsage).filter(
                 RoomItemUsage.used_at < cutoff_date
             ).delete()

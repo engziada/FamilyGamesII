@@ -2,10 +2,9 @@
 Database models for tracking game items (movies, questions, vocabulary)
 with usage statistics and caching support.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, JSON, Index, text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
 import hashlib
 import json as json_module
 import os
@@ -27,7 +26,7 @@ class GameItem(Base):
     content_hash = Column(String(64), index=True)  # Hash for deduplication
     last_used = Column(DateTime, default=None, index=True)  # Last time this item was used
     use_count = Column(Integer, default=0)  # How many times used across all rooms
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Composite index for efficient queries
     __table_args__ = (
