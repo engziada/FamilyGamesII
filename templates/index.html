@@ -168,6 +168,25 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/lobby.js') }}"></script>
 <script>
+/**
+ * Toggle a button into/out of loading state.
+ * @param {HTMLButtonElement} btn
+ * @param {boolean} loading
+ * @param {string} loadingText - Arabic loading text
+ * @param {string} [originalHTML] - Saved original innerHTML (optional)
+ */
+function setButtonLoading(btn, loading, loadingText, originalHTML) {
+  if (loading) {
+    btn.disabled = true;
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${loadingText}`;
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = originalHTML || btn.dataset.originalHtml || btn.innerHTML;
+    delete btn.dataset.originalHtml;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // Init Convex client
   convex.init(window.__CONVEX_URL__);
@@ -203,6 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── Create Room Action ─────────────────────────────────────────────
   document.getElementById('btn-create-room').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-create-room');
     const gameType = document.getElementById('modal-game-type').value;
     const playerName = document.getElementById('host-name').value.trim();
     const avatar = getAvatar();
@@ -215,12 +235,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const origHtml = btn.innerHTML;
+    setButtonLoading(btn, true, 'جاري الإنشاء...');
     try {
       errEl.classList.add('d-none');
       const roomId = await lobby.createRoom(gameType, playerName, {});
       await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar });
-      lobby.navigateToGame(roomId, playerName, gameType);
+      lobby.navigateToGame(roomId, playerName, gameType, true);
     } catch (e) {
+      setButtonLoading(btn, false, '', origHtml);
       errEl.textContent = e.message || 'حدث خطأ. حاول مرة أخرى.';
       errEl.classList.remove('d-none');
     }
@@ -290,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Confirm join
   document.getElementById('btn-join-confirm').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-join-confirm');
     let roomId = document.getElementById('join-room-id').value || 
                  extractRoomId(document.getElementById('join-room-code')?.value || '');
     const playerName = document.getElementById('join-name').value.trim();
@@ -302,17 +326,22 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const origHtml = btn.innerHTML;
+    setButtonLoading(btn, true, 'جاري الانضمام...');
+
     // Resolve short code if needed
     if (/^\d{4,5}$/.test(roomId)) {
       try {
         const result = await lobby.getRoomByCode(roomId);
         if (!result) {
+          setButtonLoading(btn, false, '', origHtml);
           errEl.textContent = 'رقم الغرفة غير موجود. تأكد من الرقم وحاول مجدداً.';
           errEl.classList.remove('d-none');
           return;
         }
         roomId = result.roomId;
       } catch (e) {
+        setButtonLoading(btn, false, '', origHtml);
         errEl.textContent = 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
         errEl.classList.remove('d-none');
         return;
@@ -323,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
       errEl.classList.add('d-none');
       const preview = await lobby.getRoomPreview(roomId);
       if (!preview) {
+        setButtonLoading(btn, false, '', origHtml);
         errEl.textContent = 'الغرفة غير موجودة أو انتهت. تأكد من الرابط وحاول مجدداً.';
         errEl.classList.remove('d-none');
         return;
@@ -333,8 +363,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (joinAvatar) {
         await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar: joinAvatar });
       }
-      lobby.navigateToGame(roomId, playerName, preview.gameType);
+      lobby.navigateToGame(roomId, playerName, preview.gameType, false);
     } catch (e) {
+      setButtonLoading(btn, false, '', origHtml);
       errEl.textContent = e.message || 'حدث خطأ. حاول مرة أخرى.';
       errEl.classList.remove('d-none');
     }

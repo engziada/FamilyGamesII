@@ -64,9 +64,10 @@ const lobby = (() => {
    * @param {string} roomId - Convex room ID.
    * @param {string} playerName - Player name.
    * @param {string} gameType - Game type key.
+   * @param {boolean} [isHost=false] - Whether this player is the host.
    */
-  function navigateToGame(roomId, playerName, gameType) {
-    const url = `/game/${roomId}?player_name=${encodeURIComponent(playerName)}&game_type=${encodeURIComponent(gameType)}`;
+  function navigateToGame(roomId, playerName, gameType, isHost = false) {
+    const url = `/game/${roomId}?player_name=${encodeURIComponent(playerName)}&game_type=${encodeURIComponent(gameType)}&is_host=${isHost ? 'true' : 'false'}`;
     window.location.href = url;
   }
 

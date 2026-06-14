@@ -56,6 +56,15 @@
     }
 }
 
+/* ── Dark Mode Toggle Button ─────────────────────────────────────────── */
+.dark-mode-toggle {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-fixed);
+  opacity: var(--opacity-subtle, 0.7);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -373,6 +382,19 @@ header h1 {
 
 .timer-box.warning { color: var(--accent); }
 .timer-box.danger { color: var(--danger); animation: heartbeat 0.8s infinite; }
+
+/* --- Room Info --- */
+
+.room-code-display {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  letter-spacing: 6px;
+  cursor: pointer;
+}
+
+.timer-progress {
+  width: clamp(80px, 15vw, 120px);
+  height: 8px;
+}
 
 .turn-indicator {
     display: flex;

@@ -67,6 +67,7 @@ def game(room_id: str):
     """
     player_name = request.args.get('player_name', '')
     game_type = request.args.get('game_type', '')
+    is_host = request.args.get('is_host', 'false').lower() == 'true'
 
     if not player_name:
         # Redirect to index with join=<room_id> so the join modal auto-opens
@@ -81,6 +82,7 @@ def game(room_id: str):
                            game_title=meta.get('title', game_type),
                            game_icon=meta.get('icon', 'fa-gamepad'),
                            mouth_based=meta.get('mouthBased', False),
+                           is_host=is_host,
                            convex_url=CONVEX_URL)
 
 

@@ -164,7 +164,7 @@ const gameUI = (() => {
    * @param {string} myName - This client's name.
    */
   function updateStatus(status, currentPlayer, myName) {
-    const el = document.getElementById('game-status');
+    const el = document.getElementById('status-text');
     if (!el) return;
 
     const statusMap = {
@@ -304,8 +304,10 @@ const gameUI = (() => {
         </div>
 
         <!-- Auto-redirect countdown -->
-        <div class="d-flex justify-content-center gap-2 mt-3 align-items-center">
-          <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> الرئيسية</a>
+        <div class="d-flex justify-content-center gap-2 mt-3 align-items-center flex-wrap">
+          <a href="/" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i> العودة للرئيسية
+          </a>
           <span class="text-muted small" id="end-countdown">العودة للرئيسية خلال <strong>5</strong> ثوانٍ...</span>
         </div>
       </div>
