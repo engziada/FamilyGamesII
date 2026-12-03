@@ -1,6 +1,7 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
 import { pickItems } from "../familyContent";
+import { scheduleRefillIfLow } from "../contentGenerator";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
 
@@ -332,6 +333,13 @@ export const autoAdvance = internalMutation({
       });
       return;
     }
+
+    // Top up the pool in the background when it runs low (Groq).
+    await scheduleRefillIfLow(ctx, {
+      gameType: "rapid_fire",
+      category: "عام",
+      difficulty: room.settings?.ageBand === "kids" ? "kids" : "easy",
+    });
 
     const data = picked.itemData as any;
     const question = {
