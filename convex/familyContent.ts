@@ -333,6 +333,13 @@ export const getWeeklyLeaderboard = query({
     const ranking = Object.entries(totals)
       .map(([playerName, points]) => ({ playerName, points }))
       .sort((a, b) => b.points - a.points);
-    return { weekKey: week, familyName: family.name, ranking, byGame };
+    // Return as arrays: Arabic player names are invalid Convex object keys
+    const byGameList = Object.entries(byGame).map(([gameType, players]) => ({
+      gameType,
+      ranking: Object.entries(players)
+        .map(([playerName, points]) => ({ playerName, points }))
+        .sort((a, b) => b.points - a.points),
+    }));
+    return { weekKey: week, familyName: family.name, ranking, byGame: byGameList };
   },
 });
