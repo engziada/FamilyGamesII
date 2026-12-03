@@ -131,7 +131,7 @@ const gameController = (() => {
     if (typeof enhancements !== 'undefined') {
       enhancements.animateScoreChanges(state.players);
     }
-    gameUI.updateRoundInfo(state.currentRound, state.settings);
+    gameUI.updateRoundInfo(state.currentRound, state.settings, state.state);
 
     // Mouth-based game notification banner
     const isMouthBased = _gameType === 'twenty_questions' || _gameType === 'who_am_i' || _gameType === 'meen_yazood';

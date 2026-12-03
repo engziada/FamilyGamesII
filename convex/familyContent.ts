@@ -94,6 +94,17 @@ function itemTextKey(item: any): string {
   return `${title}|${answer}`.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+/** Religious/Islamic-studies wording. Used to keep such items out of games that
+ *  exclude "إسلاميات", even when the item was filed under a general category. */
+const RELIGIOUS_RE =
+  /القرآن|قرآن|سورة|السورة|السجدات|النبي|نبي |الصحابي|صحابي|الفاروق|الصيام|ميقات|الأحاديث|أحاديث|الحديث الشريف|الخلفاء الراشدين|الحج والعمرة/;
+
+export function isReligiousItem(item: any): boolean {
+  const d = item?.itemData ?? {};
+  const text = [d.title, d.question, d.text, d.name].filter(Boolean).join(" ");
+  return RELIGIOUS_RE.test(text + " ");
+}
+
 export async function pickItems(db: DBWriter, opts: PickOptions) {
   const accepted = BAND_DIFFICULTIES[opts.ageBand ?? "family"] ?? null;
   const excluded = new Set(opts.excludeCategories ?? []);
@@ -116,6 +127,7 @@ export async function pickItems(db: DBWriter, opts: PickOptions) {
   const pool = all.filter((item) => {
     if (opts.category && item.category !== opts.category) return false;
     if (excluded.has(item.category)) return false;
+    if (excluded.has("إسلاميات") && isReligiousItem(item)) return false;
     if (accepted === null) return true;
     const d = item.difficulty;
     return d === undefined || accepted.includes(d);

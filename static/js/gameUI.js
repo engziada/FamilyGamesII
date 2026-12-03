@@ -209,10 +209,10 @@ const gameUI = (() => {
    * @param {number} currentRound - Current round number.
    * @param {object} settings - Game settings.
    */
-  function updateRoundInfo(currentRound, settings) {
+  function updateRoundInfo(currentRound, settings, gameState) {
     const el = document.getElementById('round-info');
     if (!el) return;
-    const maxRounds = settings?.rounds || '?';
+    const maxRounds = gameState?.maxRounds || gameState?.maxQuestions || settings?.rounds || 10;
     el.textContent = `الجولة ${currentRound || 0} / ${maxRounds}`;
   }
 
