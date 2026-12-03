@@ -51,16 +51,26 @@
         </div>
     </section>
 
+<!-- Family Weekly Leaderboard (shown when a family code is saved) -->
+<div id="family-leaderboard" class="card mb-5 d-none">
+    <div class="card-body">
+        <h3 class="h5 mb-3"><i class="fas fa-trophy"></i> ترتيب العيلة الأسبوعي</h3>
+        <div id="leaderboard-week" class="text-muted small mb-2"></div>
+        <ol id="leaderboard-list" class="list-group list-group-flush"></ol>
+        <div id="leaderboard-empty" class="text-muted d-none">لسه مفيش نقاط الأسبوع ده. العبوا جولة وارجعوا هنا!</div>
+    </div>
+</div>
+
     <!-- All Games Grid (Collapsible) -->
     <section class="mb-4">
         <details open>
             <summary class="h5 mb-3 d-flex align-items-center gap-2 cursor-pointer" style="cursor: pointer;">
                 <i class="fas fa-th-large text-secondary"></i>
                 كل الألعاب
-                <span class="badge bg-light text-muted ms-auto">{{ game_catalog.items()|length }} لعبة</span>
+                <span class="badge bg-light text-muted ms-auto">ألعاب تانية</span>
             </summary>
-            <div class="row g-3 mt-2">
-                {% for key, game in game_catalog.items() %}
+            <div class="row g-3 mt-2 justify-content-center">
+                {% for key, game in game_catalog.items() if key not in featured_games and not game.get('disabled') %}
                 <div class="col-6 col-md-4 col-lg-3">
                     <div class="card h-100 game-card mini-game-card {{ 'opacity-50' if game.get('disabled') }}" style="position:relative;overflow:hidden;">
                         {% if game.get('disabled') %}
@@ -76,19 +86,13 @@
                             {% if game.mouthBased %}
                             <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
                             {% endif %}
-                            <div class="mt-auto mini-card-actions">
-                                {% if game.get('disabled') %}
-                                <button class="btn mini-card-btn btn-secondary w-100" disabled>
-                                    <i class="fas fa-wrench"></i>
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="{{ key }}">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                {% else %}
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="{{ key }}">
-                                    لعبة جديدة
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="{{ key }}" aria-label="قواعد {{ game.title }}">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="{{ key }}">
-                                    كيف تلعب؟
-                                </button>
-                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -132,16 +136,6 @@
                 </button>
             </div>
         </div>
-    </div>
-</div>
-
-<!-- Family Weekly Leaderboard (shown when a family code is saved) -->
-<div id="family-leaderboard" class="card mt-4 d-none">
-    <div class="card-body">
-        <h3 class="h5 mb-3"><i class="fas fa-trophy"></i> ترتيب العيلة الأسبوعي</h3>
-        <div id="leaderboard-week" class="text-muted small mb-2"></div>
-        <ol id="leaderboard-list" class="list-group list-group-flush"></ol>
-        <div id="leaderboard-empty" class="text-muted d-none">لسه مفيش نقاط الأسبوع ده — يلعبوا وارجعوا هنا!</div>
     </div>
 </div>
 

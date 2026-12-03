@@ -1700,3 +1700,30 @@ kbd {
 #rulesModalBody ul li {
     padding: 0.15rem 0;
 }
+
+/* ── Landing polish (layout fixes) ───────────────────────────────── */
+html { overflow-x: clip; }
+.container { padding-inline: 1.25rem; }
+
+/* Mini cards: the global .card padding and huge blob radius clipped content */
+.mini-game-card {
+    padding: 0.9rem 0.6rem;
+    border-radius: 28px 44px 28px 40px / 40px 28px 44px 28px;
+    box-shadow: var(--shadow-pop);
+}
+.mini-game-card::before { display: none; }
+.mini-card-btn { min-height: 44px; }
+.mini-card-rules-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.5rem;
+    flex-shrink: 0;
+}
+.featured-card-rules-btn { min-width: 44px; min-height: 44px; }
+.rules-btn { min-height: 44px; }
+
+#family-leaderboard { padding: 1.25rem; border-radius: 28px 44px 28px 40px / 40px 28px 44px 28px; }
+#family-leaderboard::before { display: none; }
+.mini-card-actions { flex-direction: row; align-items: stretch; }
+.mini-card-btn { white-space: nowrap; }
+@media (max-width: 576px) { header { padding-top: 3rem; } }
