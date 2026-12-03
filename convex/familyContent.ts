@@ -77,6 +77,14 @@ export interface PickOptions {
  * shuffled, pool reset on exhaustion, usage recorded. Falls back to
  * shuffled least-recently-used rotation when no family is linked.
  */
+/** Normalized question+answer key, matching seedItemsHelper's hash inputs. */
+function itemTextKey(item: any): string {
+  const d = item.itemData ?? {};
+  const title = d.question ?? d.title ?? d.name ?? d.riddle ?? "";
+  const answer = d.correct_answer ?? d.answer ?? String(d.is_true ?? "");
+  return `${title}|${answer}`.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
 export async function pickItems(db: DBWriter, opts: PickOptions) {
   const accepted = BAND_DIFFICULTIES[opts.ageBand ?? "family"] ?? null;
   const excluded = new Set(opts.excludeCategories ?? []);
@@ -104,7 +112,15 @@ export async function pickItems(db: DBWriter, opts: PickOptions) {
       )
       .collect();
     const seenIds = new Set(seen.map((s) => s.itemId));
-    unseen = pool.filter((item) => !seenIds.has(item._id));
+    // Also exclude items whose text matches a seen item: the same question
+    // can exist as multiple rows (old bank + content packs).
+    const seenDocs = await Promise.all(seen.map((s) => db.get(s.itemId)));
+    const seenKeys = new Set(
+      seenDocs.filter((d) => d !== null).map((d) => itemTextKey(d))
+    );
+    unseen = pool.filter(
+      (item) => !seenIds.has(item._id) && !seenKeys.has(itemTextKey(item))
+    );
 
     if (unseen.length === 0) {
       // Pool exhausted — reset this family's cycle for this game type.
