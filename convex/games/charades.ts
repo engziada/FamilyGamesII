@@ -1,6 +1,6 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems } from "../familyContent";
+import { pickItems, endGameAndRecordScores } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, getPlayersInRoom, findPlayer } from "../helpers";
 
@@ -160,10 +160,7 @@ export const guessCorrect = mutation({
     const roundsPlayed = state.roundsPlayed + 1;
 
     if (roundsPlayed >= state.maxRounds) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       await ctx.db.patch(gs._id, {
         state: { ...state, roundsPlayed, currentItem: null },
       });

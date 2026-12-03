@@ -1,6 +1,6 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems } from "../familyContent";
+import { pickItems, endGameAndRecordScores } from "../familyContent";
 import { scheduleRefillIfLow } from "../contentGenerator";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
@@ -343,10 +343,7 @@ export const autoAdvance = internalMutation({
     const maxQuestions = state.maxQuestions ?? 10;
 
     if (questionIndex >= maxQuestions) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return;
     }
 
@@ -361,10 +358,7 @@ export const autoAdvance = internalMutation({
     });
 
     if (!picked) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return;
     }
 

@@ -35,6 +35,8 @@ export default defineSchema({
     roomCode: v.optional(v.string()),
     /** Optional persistent family this room belongs to (drives cross-session history). */
     familyId: v.optional(v.id("families")),
+    /** Set once the game's final scores have been written to familyScores (prevents double-count). */
+    scoresRecorded: v.optional(v.boolean()),
   })
     .index("by_status", ["status"])
     .index("by_gameType", ["gameType"])

@@ -8,7 +8,7 @@
  */
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems } from "../familyContent";
+import { pickItems, endGameAndRecordScores } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
 
@@ -148,10 +148,7 @@ export const autoAdvance = internalMutation({
     const roundsPlayed = (state.roundsPlayed ?? 0) + 1;
 
     if (roundsPlayed >= (state.maxRounds ?? 10)) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return;
     }
 
@@ -192,10 +189,7 @@ export const nextRound = mutation({
     const roundsPlayed = state.roundsPlayed + 1;
 
     if (roundsPlayed >= state.maxRounds) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 

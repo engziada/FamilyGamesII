@@ -7,7 +7,7 @@
  */
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems } from "../familyContent";
+import { pickItems, endGameAndRecordScores } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, normalizeArabic } from "../helpers";
 
@@ -33,10 +33,7 @@ export const loadRiddle = mutation({
     if (!riddle) {
       riddle = await fetchNextRiddle(ctx, args.roomId);
       if (!riddle) {
-        await ctx.db.patch(args.roomId, {
-          status: "ended",
-          stateVersion: room.stateVersion + 1,
-        });
+        await endGameAndRecordScores(ctx, room);
         return { gameEnded: true };
       }
     }
@@ -236,10 +233,7 @@ export const skipRiddle = mutation({
     const nextRiddle = riddleIndex < state.maxRiddles ? await fetchNextRiddle(ctx, args.roomId) : null;
 
     if (!nextRiddle || riddleIndex >= state.maxRiddles) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { skippedAnswer, gameEnded: true };
     }
 
@@ -283,20 +277,14 @@ export const nextRiddle = mutation({
     const riddleIndex = state.riddleIndex + 1;
 
     if (riddleIndex >= state.maxRiddles) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 
     // Auto-fetch next riddle from gameItems
     const nextRiddle = await fetchNextRiddle(ctx, args.roomId);
     if (!nextRiddle) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 

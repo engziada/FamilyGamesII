@@ -239,9 +239,10 @@ export const closeRoom = mutation({
       stateVersion: room.stateVersion + 1,
     });
 
-    // Record scores into the family leaderboard before cleanup
+    // Record scores into the family leaderboard before cleanup.
+    // Skipped when the game already recorded them on a natural end.
     const players = await getPlayersInRoom(ctx, args.roomId);
-    if (room.familyId) {
+    if (room.familyId && !room.scoresRecorded) {
       await recordFamilyScores(
         ctx.db,
         room.familyId,

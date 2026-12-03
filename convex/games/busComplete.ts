@@ -10,6 +10,7 @@ import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
+import { endGameAndRecordScores } from "../familyContent";
 
 const ARABIC_LETTERS = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
 
@@ -34,10 +35,7 @@ export const startRound = mutation({
 
     // If pool is empty, game should end
     if (pool.length === 0) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 
@@ -322,10 +320,7 @@ export const nextRound = mutation({
 
     // End game if max rounds reached OR letter pool exhausted
     if (roundsPlayed >= state.maxRounds || pool.length === 0) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 

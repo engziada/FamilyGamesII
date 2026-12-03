@@ -11,7 +11,7 @@
  */
 import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
-import { Id } from "./_generated/dataModel";
+import { Id, Doc } from "./_generated/dataModel";
 import { GenericDatabaseReader, GenericDatabaseWriter } from "./_generated/server";
 import { DataModel } from "./_generated/dataModel";
 
@@ -319,6 +319,35 @@ export async function recordFamilyScores(
         updatedAt: Date.now(),
       });
     }
+  }
+}
+
+/**
+ * End a game naturally: mark the room ended and record player scores into the
+ * family leaderboard exactly once. Safe to call from any mutation; skips
+ * recording when the room has no family or scores were already recorded
+ * (e.g. a game that ended naturally and is later closed by the host).
+ */
+export async function endGameAndRecordScores(
+  ctx: { db: DBWriter },
+  room: Doc<"rooms">
+): Promise<void> {
+  await ctx.db.patch(room._id, {
+    status: "ended",
+    stateVersion: room.stateVersion + 1,
+  });
+  if (room.familyId && !room.scoresRecorded) {
+    const players = await ctx.db
+      .query("players")
+      .withIndex("by_room", (q) => q.eq("roomId", room._id))
+      .collect();
+    await recordFamilyScores(
+      ctx.db,
+      room.familyId,
+      room.gameType,
+      players.map((p) => ({ name: p.name, score: p.score }))
+    );
+    await ctx.db.patch(room._id, { scoresRecorded: true });
   }
 }
 

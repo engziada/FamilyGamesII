@@ -8,7 +8,7 @@
  */
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems } from "../familyContent";
+import { pickItems, endGameAndRecordScores } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, getPlayersInRoom, findPlayer } from "../helpers";
 
@@ -143,20 +143,14 @@ export const startBidding = mutation({
 
     // Check max rounds
     if (state.currentRound >= state.maxRounds) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 
     // Fetch next question from gameItems (anti-repetition)
     const question = await fetchNextQuestion(ctx, args.roomId, state.questionsUsed);
     if (!question) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return { gameEnded: true };
     }
 
@@ -644,10 +638,7 @@ export const autoAdvance = internalMutation({
 
     // Check if game should end
     if (state.currentRound >= state.maxRounds) {
-      await ctx.db.patch(args.roomId, {
-        status: "ended",
-        stateVersion: room.stateVersion + 1,
-      });
+      await endGameAndRecordScores(ctx, room);
       return;
     }
 
@@ -701,10 +692,7 @@ export const endGame = mutation({
     if (!room) return;
     if (room.host !== args.playerName) return;
 
-    await ctx.db.patch(args.roomId, {
-      status: "ended",
-      stateVersion: room.stateVersion + 1,
-    });
+    await endGameAndRecordScores(ctx, room);
   },
 });
 
