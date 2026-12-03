@@ -1,5 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { Id } from "./_generated/dataModel";
+import { ensureFamily } from "./familyContent";
 import {
   GAME_CATALOG,
   GAME_TYPES,
@@ -42,8 +44,13 @@ export const createRoom = mutation({
         rounds: v.optional(v.number()),
         time_limit: v.optional(v.number()),
         teamCount: v.optional(v.number()),
+        ageBand: v.optional(v.string()),
       })
     ),
+    /** Optional persistent family code — links the room to cross-session
+     *  seen-history so questions never repeat across game nights. */
+    familyCode: v.optional(v.string()),
+    familyName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     if (!GAME_TYPES.includes(args.gameType as any)) {
@@ -51,6 +58,11 @@ export const createRoom = mutation({
     }
     if (!args.hostName.trim()) {
       throw new Error("اسم اللاعب مطلوب");
+    }
+
+    let familyId: Id<"families"> | undefined;
+    if (args.familyCode && args.familyCode.trim()) {
+      familyId = await ensureFamily(ctx, args.familyCode, args.familyName);
     }
 
     const roomId = await ctx.db.insert("rooms", {
@@ -62,6 +74,7 @@ export const createRoom = mutation({
       currentRound: 0,
       stateVersion: 0,
       roomCode: await generateRoomCode(ctx),
+      familyId,
     });
 
     await ctx.db.insert("players", {

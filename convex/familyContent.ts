@@ -12,6 +12,11 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
+import { GenericDatabaseReader, GenericDatabaseWriter } from "./_generated/server";
+import { DataModel } from "./_generated/dataModel";
+
+type DBReader = GenericDatabaseReader<DataModel>;
+type DBWriter = GenericDatabaseWriter<DataModel> & Pick<DBReader, "query">;
 
 const BAND_DIFFICULTIES: Record<string, string[] | null> = {
   kids: ["kids"],
@@ -27,33 +32,125 @@ function shuffle<T>(arr: T[]): T[] {
   return arr;
 }
 
-/** Resolve (or create) a family from its code. */
-export const ensureFamily = mutation({
+/** Resolve (or create) a family from its code. Plain helper — safe to call
+ *  from any mutation (mutations cannot invoke other mutations). */
+export async function ensureFamily(
+  db: DBWriter,
+  codeRaw: string,
+  name?: string
+): Promise<Id<"families">> {
+  const code = codeRaw.trim();
+  const existing = await db
+    .query("families")
+    .withIndex("by_code", (q) => q.eq("code", code))
+    .unique();
+  if (existing) {
+    await db.patch(existing._id, { lastSeenAt: Date.now() });
+    return existing._id;
+  }
+  return await db.insert("families", {
+    code,
+    name,
+    createdAt: Date.now(),
+    lastSeenAt: Date.now(),
+  });
+}
+
+export const ensureFamilyMutation = mutation({
   args: { code: v.string(), name: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    const code = args.code.trim();
-    const existing = await ctx.db
-      .query("families")
-      .withIndex("by_code", (q) => q.eq("code", code))
-      .unique();
-    if (existing) {
-      await ctx.db.patch(existing._id, { lastSeenAt: Date.now() });
-      return existing._id;
-    }
-    return await ctx.db.insert("families", {
-      code,
-      name: args.name,
-      createdAt: Date.now(),
-      lastSeenAt: Date.now(),
-    });
-  },
+  handler: async (ctx, args) => ensureFamily(ctx.db, args.code, args.name),
 });
 
+export interface PickOptions {
+  gameType: string;
+  count: number;
+  ageBand?: string;
+  familyId?: Id<"families">;
+  roomId?: Id<"rooms">;
+  category?: string;
+  /** Categories to exclude from the pool (e.g. religious trivia categories). */
+  excludeCategories?: string[];
+}
+
 /**
- * Serve `count` unseen, shuffled items for a family.
- * Resets the family's seen-history for the bucket when the pool is exhausted.
- * Without a familyId, falls back to shuffled least-recently-used items.
+ * Shared picker used by every game flow: unseen-first for the family,
+ * shuffled, pool reset on exhaustion, usage recorded. Falls back to
+ * shuffled least-recently-used rotation when no family is linked.
  */
+export async function pickItems(db: DBWriter, opts: PickOptions) {
+  const accepted = BAND_DIFFICULTIES[opts.ageBand ?? "family"] ?? null;
+  const excluded = new Set(opts.excludeCategories ?? []);
+  const all = await db
+    .query("gameItems")
+    .withIndex("by_type", (q) => q.eq("gameType", opts.gameType))
+    .collect();
+
+  const pool = all.filter((item) => {
+    if (opts.category && item.category !== opts.category) return false;
+    if (excluded.has(item.category)) return false;
+    if (accepted === null) return true;
+    const d = item.difficulty;
+    return d === undefined || accepted.includes(d);
+  });
+
+  if (pool.length === 0) return [];
+
+  let unseen = pool;
+  if (opts.familyId) {
+    const seen = await db
+      .query("familySeenItems")
+      .withIndex("by_family_gameType", (q) =>
+        q.eq("familyId", opts.familyId!).eq("gameType", opts.gameType)
+      )
+      .collect();
+    const seenIds = new Set(seen.map((s) => s.itemId));
+    unseen = pool.filter((item) => !seenIds.has(item._id));
+
+    if (unseen.length === 0) {
+      // Pool exhausted — reset this family's cycle for this game type.
+      for (const row of seen) {
+        if (pool.some((item) => item._id === row.itemId)) {
+          await db.delete(row._id);
+        }
+      }
+      unseen = pool;
+    }
+  } else if (opts.roomId) {
+    // No family: at least avoid repeating inside this room.
+    const used = await db
+      .query("roomItemUsage")
+      .withIndex("by_room", (q) => q.eq("roomId", opts.roomId!))
+      .collect();
+    const usedIds = new Set(used.map((r) => r.itemId));
+    const fresh = pool.filter((item) => !usedIds.has(item._id));
+    unseen = fresh.length > 0 ? fresh : pool;
+  }
+
+  const picked = shuffle(unseen).slice(0, opts.count);
+
+  const now = Date.now();
+  for (const item of picked) {
+    await db.patch(item._id, { lastUsed: now, useCount: item.useCount + 1 });
+    if (opts.familyId) {
+      await db.insert("familySeenItems", {
+        familyId: opts.familyId,
+        itemId: item._id,
+        gameType: opts.gameType,
+        seenAt: now,
+      });
+    }
+    if (opts.roomId) {
+      await db.insert("roomItemUsage", {
+        roomId: opts.roomId,
+        itemId: item._id,
+        usedAt: now,
+      });
+    }
+  }
+  return picked;
+}
+
+/** Public mutation wrapper around pickItems (ad-hoc/client use). */
 export const getItemsForFamily = mutation({
   args: {
     gameType: v.string(),
@@ -62,66 +159,14 @@ export const getItemsForFamily = mutation({
     familyId: v.optional(v.id("families")),
     category: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
-    const accepted = BAND_DIFFICULTIES[args.ageBand ?? "family"] ?? null;
-    const all = await ctx.db
-      .query("gameItems")
-      .withIndex("by_type", (q) => q.eq("gameType", args.gameType))
-      .collect();
-
-    const pool = all.filter((item) => {
-      if (args.category && item.category !== args.category) return false;
-      if (accepted === null) return true;
-      const d = item.difficulty;
-      return d === undefined || accepted.includes(d);
-    });
-
-    if (pool.length === 0) return [];
-
-    let unseen = pool;
-    if (args.familyId) {
-      const seen = await ctx.db
-        .query("familySeenItems")
-        .withIndex("by_family_gameType", (q) =>
-          q.eq("familyId", args.familyId!).eq("gameType", args.gameType)
-        )
-        .collect();
-      const seenIds = new Set(seen.map((s) => s.itemId));
-      unseen = pool.filter((item) => !seenIds.has(item._id));
-
-      if (unseen.length === 0) {
-        // Pool exhausted — reset this family's cycle for this game type.
-        for (const row of seen) {
-          if (pool.some((item) => item._id === row.itemId)) {
-            await ctx.db.delete(row._id);
-          }
-        }
-        unseen = pool;
-      }
-    } else {
-      // No family: rotate by least-recently-used so repeats are unlikely.
-      unseen = [...pool].sort((a, b) => (a.lastUsed ?? 0) - (b.lastUsed ?? 0));
-    }
-
-    const picked = shuffle(unseen).slice(0, args.count);
-
-    const now = Date.now();
-    for (const item of picked) {
-      await ctx.db.patch(item._id, {
-        lastUsed: now,
-        useCount: item.useCount + 1,
-      });
-      if (args.familyId) {
-        await ctx.db.insert("familySeenItems", {
-          familyId: args.familyId,
-          itemId: item._id,
-          gameType: args.gameType,
-          seenAt: now,
-        });
-      }
-    }
-    return picked;
-  },
+  handler: async (ctx, args) =>
+    pickItems(ctx.db, {
+      gameType: args.gameType,
+      count: args.count,
+      ageBand: args.ageBand,
+      familyId: args.familyId,
+      category: args.category,
+    }),
 });
 
 /**

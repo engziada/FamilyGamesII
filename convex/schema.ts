@@ -26,6 +26,8 @@ export default defineSchema({
       rounds: v.optional(v.number()),
       time_limit: v.optional(v.number()),
       teamCount: v.optional(v.number()),
+      /** Age band for content filtering: 'kids' | 'juniors' | 'family' (default). */
+      ageBand: v.optional(v.string()),
     }),
     currentPlayer: v.optional(v.string()),
     currentRound: v.optional(v.number()),
