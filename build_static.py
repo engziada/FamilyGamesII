@@ -15,7 +15,10 @@ GAME_CATALOG = {
     'meen_yazood':       {'title': 'مين يزوّد؟',        'icon': 'fa-gavel',           'mouthBased': True, 'disabled': False},
 }
 
-CONVEX_URL = 'https://ardent-axolotl-586.eu-west-1.convex.cloud'
+# Convex backend URL: override with the CONVEX_URL env var (e.g. preview
+# deployments); falls back to the production deployment.
+CONVEX_URL = os.environ.get(
+    'CONVEX_URL', 'https://ardent-axolotl-586.eu-west-1.convex.cloud')
 
 def url_for(endpoint, filename=None):
     if endpoint == 'static':
