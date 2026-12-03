@@ -25,6 +25,7 @@ export const loadQuestion = mutation({
     let question = args.question;
     if (!question) {
       const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
         gameType: "trivia",
         count: 1,
         ageBand: room.settings?.ageBand,
@@ -141,7 +142,14 @@ export const submitAnswer = mutation({
           questionActive: false,
           playersAnsweredWrong: wrongPlayers,
           questionIndex,
-          lastResult: { player: args.playerName, correct: false, allWrong: true },
+          lastResult: {
+            player: args.playerName,
+            correct: false,
+            allWrong: true,
+            correctAnswer:
+              state.currentQuestion?.options?.[state.currentQuestion?.answer] ??
+              null,
+          },
         },
       });
       const newVersion = room.stateVersion + 1;
@@ -200,7 +208,12 @@ export const handleQuestionTimeout = internalMutation({
         ...state,
         questionActive: false,
         questionIndex,
-        lastResult: { timeout: true },
+        lastResult: {
+          timeout: true,
+          correctAnswer:
+            state.currentQuestion?.options?.[state.currentQuestion?.answer] ??
+            null,
+        },
       },
     });
 
@@ -245,6 +258,7 @@ export const autoAdvance = internalMutation({
     // Fetch next question via the family content engine:
     // cross-session non-repetition for families, shuffled, age-band aware.
     const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: "trivia",
       count: 1,
       ageBand: room.settings?.ageBand,

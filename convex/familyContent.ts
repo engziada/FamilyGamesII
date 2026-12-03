@@ -10,6 +10,7 @@
  *   'family' (or no band) serves everything. Untagged items suit everyone.
  */
 import { query, mutation, internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { Id, Doc } from "./_generated/dataModel";
 import { GenericDatabaseReader, GenericDatabaseWriter } from "./_generated/server";
@@ -68,6 +69,14 @@ export interface PickOptions {
   familyId?: Id<"families">;
   roomId?: Id<"rooms">;
   category?: string;
+  /** Mutation scheduler: when given, a low pool triggers an AI top-up. */
+  scheduler?: {
+    runAfter: (
+      delayMs: number,
+      fn: any,
+      args: any
+    ) => Promise<unknown>;
+  };
   /** Categories to exclude from the pool (e.g. religious trivia categories). */
   excludeCategories?: string[];
 }
@@ -92,6 +101,17 @@ export async function pickItems(db: DBWriter, opts: PickOptions) {
     .query("gameItems")
     .withIndex("by_type", (q) => q.eq("gameType", opts.gameType))
     .collect();
+
+  // AI top-up: the pool for this game type ran low, ask for fresh items.
+  // No-op when GROQ_API_KEY is unset (see contentGenerator).
+  if (opts.scheduler && all.length < 15) {
+    await opts.scheduler.runAfter(0, internal.contentGenerator.refillPool, {
+      gameType: opts.gameType,
+      category: opts.category ?? "عام",
+      count: 20,
+      difficulty: "easy",
+    });
+  }
 
   const pool = all.filter((item) => {
     if (opts.category && item.category !== opts.category) return false;
@@ -177,6 +197,7 @@ export const getItemsForFamily = mutation({
   },
   handler: async (ctx, args) =>
     pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: args.gameType,
       count: args.count,
       ageBand: args.ageBand,

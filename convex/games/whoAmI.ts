@@ -32,6 +32,7 @@ export const startRound = mutation({
 
     // Fetch characters via the family content engine (shuffled, unseen-first).
     const picked = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: "who_am_i",
       count: players.length,
       ageBand: room?.settings?.ageBand,

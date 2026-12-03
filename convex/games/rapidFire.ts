@@ -25,6 +25,7 @@ export const loadQuestion = mutation({
     let question = args.question;
     if (!question) {
       const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
         gameType: "rapid_fire",
         count: 1,
         ageBand: room.settings?.ageBand,
@@ -349,6 +350,7 @@ export const autoAdvance = internalMutation({
 
     // Fetch next question via the family content engine.
     const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: "rapid_fire",
       count: 1,
       ageBand: room.settings?.ageBand,

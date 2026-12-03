@@ -270,6 +270,11 @@ export const closeRoom = mutation({
 /**
  * Set player avatar.
  */
+const AVATAR_POOL = [
+  "🦁", "🐱", "🐶", "🦊", "🐸", "🐵", "🐼", "🐧", "🦄", "🐲",
+  "🐷", "🐮", "🦉", "🐙", "🦀", "🐢", "🦋", "🐝", "🐛", "🦜",
+];
+
 export const setAvatar = mutation({
   args: {
     roomId: v.id("rooms"),
@@ -279,7 +284,19 @@ export const setAvatar = mutation({
   handler: async (ctx, args) => {
     const player = await findPlayer(ctx, args.roomId, args.playerName);
     if (!player) throw new Error("اللاعب غير موجود");
-    await ctx.db.patch(player._id, { avatar: args.avatar });
+
+    // Keep avatars distinct inside a room: if the requested one is taken by
+    // another player, fall back to the first free avatar in the pool.
+    let avatar = args.avatar;
+    const others = await getPlayersInRoom(ctx, args.roomId);
+    const taken = new Set(
+      others.filter((p) => p._id !== player._id).map((p) => p.avatar)
+    );
+    if (taken.has(avatar)) {
+      avatar = AVATAR_POOL.find((a) => !taken.has(a)) ?? avatar;
+    }
+
+    await ctx.db.patch(player._id, { avatar });
   },
 });
 

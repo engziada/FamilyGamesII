@@ -708,6 +708,7 @@ async function fetchNextQuestion(
 ): Promise<{ id: string; question: string; category: string } | null> {
   const room = await ctx.db.get(roomId);
   const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
     gameType: "meen_yazood",
     count: 1,
     ageBand: room?.settings?.ageBand,

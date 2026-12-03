@@ -62,6 +62,7 @@ export const loadRiddle = mutation({
 async function fetchNextRiddle(ctx: any, roomId: any) {
   const room = await ctx.db.get(roomId);
   const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
     gameType: "riddles",
     count: 1,
     ageBand: room?.settings?.ageBand,

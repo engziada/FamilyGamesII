@@ -59,6 +59,7 @@ export const playerReady = mutation({
     // Fetch via the family content engine (cross-session non-repetition,
     // shuffled, age-band aware).
     const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: "charades",
       count: 1,
       ageBand: room.settings?.ageBand,

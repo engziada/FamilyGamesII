@@ -26,6 +26,7 @@ export const playerReady = mutation({
     // Pick via the family content engine; fall back to the provided items
     // list, then to a default word.
     const [picked] = await pickItems(ctx.db, {
+        scheduler: ctx.scheduler,
       gameType: "pictionary",
       count: 1,
       ageBand: room.settings?.ageBand,

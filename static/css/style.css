@@ -1728,6 +1728,40 @@ html { overflow-x: clip; }
 .mini-card-btn { white-space: nowrap; }
 @media (max-width: 576px) { header { padding-top: 3rem; } }
 
+/* Dark theme: Bootstrap tables and info alerts stay light-on-dark */
+[data-theme="dark"] .table {
+    --bs-table-color: #e0e0e0;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #2a2a4a;
+    color: #e0e0e0;
+}
+[data-theme="dark"] .table > :not(caption) > * > * {
+    background-color: transparent;
+    color: #e0e0e0;
+}
+[data-theme="dark"] .alert-info {
+    --bs-alert-color: #b8bfd0;
+    --bs-alert-bg: #16213e;
+    --bs-alert-border-color: #2a2a4a;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .table {
+        --bs-table-color: #e0e0e0;
+        --bs-table-bg: transparent;
+        --bs-table-border-color: #2a2a4a;
+        color: #e0e0e0;
+    }
+    :root:not([data-theme="light"]) .table > :not(caption) > * > * {
+        background-color: transparent;
+        color: #e0e0e0;
+    }
+    :root:not([data-theme="light"]) .alert-info {
+        --bs-alert-color: #b8bfd0;
+        --bs-alert-bg: #16213e;
+        --bs-alert-border-color: #2a2a4a;
+    }
+}
+
 /* Dark theme: Bootstrap's .text-muted is too dark on dark surfaces */
 [data-theme="dark"] .text-muted,
 [data-theme="dark"] .text-secondary {
