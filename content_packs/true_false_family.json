@@ -1,0 +1,67 @@
+{
+  "game_type": "true_false",
+  "category": "العيلة",
+  "source": "family-original",
+  "items": [
+    {
+      "question": "النيل أطول نهر في العالم",
+      "is_true": true,
+      "difficulty": "easy"
+    },
+    {
+      "question": "الأهرامات موجودة في أسوان",
+      "is_true": false,
+      "difficulty": "easy"
+    },
+    {
+      "question": "جسم الإنسان معظمه مية",
+      "is_true": true,
+      "difficulty": "easy"
+    },
+    {
+      "question": "الخفافيش عميانة تماماً",
+      "is_true": false,
+      "difficulty": "medium"
+    },
+    {
+      "question": "البرق بييجي قبل الرعد لأن الضوء أسرع من الصوت",
+      "is_true": true,
+      "difficulty": "medium"
+    },
+    {
+      "question": "الذهب بيصدي زي الحديد",
+      "is_true": false,
+      "difficulty": "medium"
+    },
+    {
+      "question": "الإبل بتخزن مية في سنامها",
+      "is_true": false,
+      "difficulty": "medium"
+    },
+    {
+      "question": "الأخطبوط ليه 3 قلوب",
+      "is_true": true,
+      "difficulty": "hard"
+    },
+    {
+      "question": "العسل مابيبوزش أبداً لو متخزن صح",
+      "is_true": true,
+      "difficulty": "hard"
+    },
+    {
+      "question": "الموز عشب مش شجرة",
+      "is_true": true,
+      "difficulty": "hard"
+    },
+    {
+      "question": "سنة الضوء وحدة لقياس الزمن",
+      "is_true": false,
+      "difficulty": "medium"
+    },
+    {
+      "question": "القاهرة أكبر مدينة في أفريقيا من حيث عدد السكان",
+      "is_true": true,
+      "difficulty": "easy"
+    }
+  ]
+}

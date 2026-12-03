@@ -1,0 +1,87 @@
+{
+  "game_type": "pictionary",
+  "category": "أطفال",
+  "source": "family-original",
+  "items": [
+    {
+      "name": "شمس",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "بيت",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "شجرة",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "قطة",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "سمكة",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "عربية",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "وردة",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "تفاحة",
+      "category": "أكل",
+      "difficulty": "kids"
+    },
+    {
+      "name": "موزة",
+      "category": "أكل",
+      "difficulty": "kids"
+    },
+    {
+      "name": "بيتزا",
+      "category": "أكل",
+      "difficulty": "kids"
+    },
+    {
+      "name": "عجلة",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "طائرة",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "قارب",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "كتاب",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "كوباية شاي",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    },
+    {
+      "name": "نجمة",
+      "category": "أشياء سهلة",
+      "difficulty": "kids"
+    }
+  ]
+}

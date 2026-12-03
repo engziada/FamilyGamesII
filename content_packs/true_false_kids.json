@@ -1,0 +1,67 @@
+{
+  "game_type": "true_false",
+  "category": "أطفال",
+  "source": "family-original",
+  "items": [
+    {
+      "question": "السمك بيتنفس تحت المية",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "القطط بتطير",
+      "is_true": false,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الشمس نجم",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الفيل أصغر من الفار",
+      "is_true": false,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الأسد ملك الغابة",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الموز لونه أزرق",
+      "is_true": false,
+      "difficulty": "kids"
+    },
+    {
+      "question": "السلاحف بتعيش سنين طويلة",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "العصافير ليها أسنان",
+      "is_true": false,
+      "difficulty": "kids"
+    },
+    {
+      "question": "النحلة بتعمل عسل",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "القمر بيضوي من نفسه زي الشمس",
+      "is_true": false,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الضفدع بيحب المية",
+      "is_true": true,
+      "difficulty": "kids"
+    },
+    {
+      "question": "الزرافة رقبتها قصيرة",
+      "is_true": false,
+      "difficulty": "kids"
+    }
+  ]
+}

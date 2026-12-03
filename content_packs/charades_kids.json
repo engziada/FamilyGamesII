@@ -1,0 +1,87 @@
+{
+  "game_type": "charades",
+  "category": "أطفال",
+  "source": "family-original",
+  "items": [
+    {
+      "name": "أسد بيزأر",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "قطة نايمة",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "أرنب بينط",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "سمكة بتعوم",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "عصفور بيطير",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "فيل بيتحرك بخرطومه",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "قرد بياكل موز",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "فرخة بتنقنق",
+      "category": "حيوانات",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بياكل أيس كريم",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيلعب كورة",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد نايم وبيشخر",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيمشي في التلج",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيغسل إيديه",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيركب عجلة",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيغني في الحمام",
+      "category": "أفعال",
+      "difficulty": "kids"
+    },
+    {
+      "name": "واحد بيطير طائرة ورق",
+      "category": "أفعال",
+      "difficulty": "kids"
+    }
+  ]
+}
