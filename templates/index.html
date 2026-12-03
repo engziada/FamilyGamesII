@@ -71,7 +71,7 @@
             </summary>
             <div class="row g-3 mt-2 justify-content-center">
                 {% for key, game in game_catalog.items() if key not in featured_games and not game.get('disabled') %}
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card {{ 'opacity-50' if game.get('disabled') }}" style="position:relative;overflow:hidden;">
                         {% if game.get('disabled') %}
                         <div class="position-absolute" style="top:12px;right:-35px;transform:rotate(45deg);background:var(--danger);color:#fff;padding:2px 40px;font-size:0.7rem;font-weight:700;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.2);">
