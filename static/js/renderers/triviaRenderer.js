@@ -51,14 +51,8 @@ window.triviaRenderer = (() => {
               options: item.content?.options || item.options || [],
               answer: item.content?.answer ?? item.answer ?? 0,
             };
-          } else {
-            q = {
-              question: "ما هي عاصمة مصر؟",
-              options: ["القاهرة", "الإسكندرية", "أسوان", "طنطا"],
-              answer: 0,
-            };
           }
-          await convex.mutate(api.games.trivia.loadQuestion, { roomId, question: q });
+          await convex.mutate(api.games.trivia.loadQuestion, { roomId, ...(q ? { question: q } : {}) });
         });
       } else {
         // Non-host waiting for question
