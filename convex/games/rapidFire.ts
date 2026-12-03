@@ -203,6 +203,12 @@ export const submitBuzzAnswer = mutation({
         status: "round_active",
         stateVersion: room.stateVersion + 1,
       });
+      // The buzz bumped the version, which cancelled the original question
+      // timer. Re-arm it so the round cannot stall when nobody else buzzes.
+      await ctx.scheduler.runAfter(15_000, internal.games.rapidFire.handleQuestionTimeout, {
+        roomId: args.roomId,
+        expectedVersion: room.stateVersion + 1,
+      });
     }
 
     return { correct: false };
@@ -263,6 +269,12 @@ export const handleBuzzTimeout = internalMutation({
       await ctx.db.patch(args.roomId, {
         status: "round_active",
         stateVersion: room.stateVersion + 1,
+      });
+      // The buzz bumped the version, which cancelled the original question
+      // timer. Re-arm it so the round cannot stall when nobody else buzzes.
+      await ctx.scheduler.runAfter(15_000, internal.games.rapidFire.handleQuestionTimeout, {
+        roomId: args.roomId,
+        expectedVersion: room.stateVersion + 1,
       });
     }
   },
