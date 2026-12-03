@@ -161,6 +161,14 @@ export const submitAnswer = mutation({
         },
       });
       await ctx.db.patch(args.roomId, { stateVersion: room.stateVersion + 1 });
+      // The version bump above cancels the question timer scheduled for the
+      // old version. Re-arm it, otherwise the round stalls when not everyone
+      // has answered.
+      const timeLimit = state.timeLimit ?? 30;
+      await ctx.scheduler.runAfter(timeLimit * 1000, internal.games.trivia.handleQuestionTimeout, {
+        roomId: args.roomId,
+        expectedVersion: room.stateVersion + 1,
+      });
     }
 
     return { correct: false };
