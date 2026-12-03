@@ -1,5 +1,6 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
+import { pickItems } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, getPlayersInRoom, findPlayer } from "../helpers";
 
@@ -55,44 +56,24 @@ export const playerReady = mutation({
     const state = gs.state as any;
     const timeLimit = state.timeLimit ?? 90;
 
-    // Fetch IDs already used in this room (anti-repetition)
-    const usedRecords = await ctx.db
-      .query("roomItemUsage")
-      .withIndex("by_room", (q) => q.eq("roomId", args.roomId))
-      .collect();
-    const usedIds = new Set(usedRecords.map((r) => r.itemId));
-
-    // Query all charades items sorted by lastUsed (LRU first)
-    const allItems = await ctx.db
-      .query("gameItems")
-      .withIndex("by_type_lastUsed", (q) => q.eq("gameType", "charades"))
-      .collect();
-
-    // Prefer items not yet used in this room; fall back to all items
-    const candidates = allItems.filter((i) => !usedIds.has(i._id));
-    const pool = candidates.length > 0 ? candidates : allItems;
-
-    // Pick a random item from the first 10 least-recently-used
-    const topN = pool.slice(0, Math.min(10, pool.length));
-    const picked = topN[Math.floor(Math.random() * topN.length)];
+    // Fetch via the family content engine (cross-session non-repetition,
+    // shuffled, age-band aware).
+    const [picked] = await pickItems(ctx.db, {
+      gameType: "charades",
+      count: 1,
+      ageBand: room.settings?.ageBand,
+      familyId: room.familyId,
+      roomId: args.roomId,
+    });
 
     let currentItem: Record<string, any> | null = null;
     if (picked) {
+      const d = picked.itemData as any;
       currentItem = {
         id: picked._id,
-        title: picked.itemData?.title ?? picked.itemData,
+        title: d?.title ?? d?.name ?? d,
         category: picked.category ?? "",
       };
-      // Record usage
-      await ctx.db.insert("roomItemUsage", {
-        roomId: args.roomId,
-        itemId: picked._id,
-        usedAt: Date.now(),
-      });
-      await ctx.db.patch(picked._id, {
-        lastUsed: Date.now(),
-        useCount: (picked.useCount ?? 0) + 1,
-      });
     }
 
     await ctx.db.patch(gs._id, {

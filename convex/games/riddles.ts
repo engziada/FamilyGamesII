@@ -7,6 +7,7 @@
  */
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
+import { pickItems } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, normalizeArabic } from "../helpers";
 
@@ -62,26 +63,19 @@ export const loadRiddle = mutation({
  * Helper: fetch next riddle from gameItems with anti-repetition.
  */
 async function fetchNextRiddle(ctx: any, roomId: any) {
-  const usedRecords = await ctx.db
-    .query("roomItemUsage")
-    .withIndex("by_room", (q: any) => q.eq("roomId", roomId))
-    .collect();
-  const usedIds = new Set(usedRecords.map((r: any) => r.itemId));
-
-  const allItems = await ctx.db
-    .query("gameItems")
-    .withIndex("by_type_lastUsed", (q: any) => q.eq("gameType", "riddles"))
-    .collect();
-
-  const candidates = allItems.filter((i: any) => !usedIds.has(i._id));
-  const pool = candidates.length > 0 ? candidates : allItems;
-  const topN = pool.slice(0, Math.min(10, pool.length));
-  const picked = topN[Math.floor(Math.random() * topN.length)];
+  const room = await ctx.db.get(roomId);
+  const [picked] = await pickItems(ctx.db, {
+    gameType: "riddles",
+    count: 1,
+    ageBand: room?.settings?.ageBand,
+    familyId: room?.familyId,
+    roomId,
+  });
 
   if (!picked) return null;
 
   const data = picked.itemData as any;
-  const riddle = {
+  return {
     riddle: data.title || data.riddle || "لغز",
     answer: data.answer || "",
     accepted_answers: data.accepted_answers || [],
@@ -89,19 +83,6 @@ async function fetchNextRiddle(ctx: any, roomId: any) {
     category: picked.category || "",
     difficulty: data.difficulty || "medium",
   };
-
-  // Record usage
-  await ctx.db.insert("roomItemUsage", {
-    roomId,
-    itemId: picked._id,
-    usedAt: Date.now(),
-  });
-  await ctx.db.patch(picked._id, {
-    lastUsed: Date.now(),
-    useCount: (picked.useCount ?? 0) + 1,
-  });
-
-  return riddle;
 }
 
 /**
