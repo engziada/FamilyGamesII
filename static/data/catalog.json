@@ -1,0 +1,56 @@
+{
+  "charades": {
+    "title": "بدون كلام",
+    "icon": "fa-mask",
+    "mouthBased": false,
+    "disabled": false
+  },
+  "pictionary": {
+    "title": "ارسم وخمن",
+    "icon": "fa-paint-brush",
+    "mouthBased": false,
+    "disabled": true
+  },
+  "trivia": {
+    "title": "بنك المعلومات",
+    "icon": "fa-lightbulb",
+    "mouthBased": false,
+    "disabled": false
+  },
+  "rapid_fire": {
+    "title": "الأسئلة السريعة",
+    "icon": "fa-bolt",
+    "mouthBased": false,
+    "disabled": false
+  },
+  "twenty_questions": {
+    "title": "عشرين سؤال",
+    "icon": "fa-question-circle",
+    "mouthBased": true,
+    "disabled": false
+  },
+  "riddles": {
+    "title": "الألغاز",
+    "icon": "fa-brain",
+    "mouthBased": false,
+    "disabled": false
+  },
+  "bus_complete": {
+    "title": "أتوبيس كومبليت",
+    "icon": "fa-bus",
+    "mouthBased": false,
+    "disabled": false
+  },
+  "who_am_i": {
+    "title": "من أنا؟",
+    "icon": "fa-user-secret",
+    "mouthBased": true,
+    "disabled": false
+  },
+  "meen_yazood": {
+    "title": "مين يزوّد؟",
+    "icon": "fa-gavel",
+    "mouthBased": true,
+    "disabled": false
+  }
+}

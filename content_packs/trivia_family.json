@@ -1,0 +1,167 @@
+{
+  "game_type": "trivia",
+  "category": "معلومات عامة",
+  "source": "family-original",
+  "items": [
+    {
+      "question": "عاصمة مصر إيه؟",
+      "correct_answer": "القاهرة",
+      "wrong_answers": [
+        "الإسكندرية",
+        "الجيزة",
+        "أسوان"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "أطول نهر في العالم؟",
+      "correct_answer": "النيل",
+      "wrong_answers": [
+        "الأمازون",
+        "الفرات",
+        "الدانوب"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "كم عدد ألوان قوس قزح؟",
+      "correct_answer": "7",
+      "wrong_answers": [
+        "5",
+        "6",
+        "8"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "العملة المصرية اسمها إيه؟",
+      "correct_answer": "الجنيه",
+      "wrong_answers": [
+        "الريال",
+        "الدينار",
+        "الدرهم"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "في أي قارة تقع مصر؟",
+      "correct_answer": "أفريقيا",
+      "wrong_answers": [
+        "آسيا",
+        "أوروبا",
+        "أمريكا الجنوبية"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "كم شهر في السنة؟",
+      "correct_answer": "12",
+      "wrong_answers": [
+        "10",
+        "11",
+        "13"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question": "أكبر محيط في العالم؟",
+      "correct_answer": "الهادي",
+      "wrong_answers": [
+        "الأطلسي",
+        "الهندي",
+        "المتجمد الشمالي"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "مين اللي بنى الأهرامات؟",
+      "correct_answer": "المصريين القدماء",
+      "wrong_answers": [
+        "الرومان",
+        "الإغريق",
+        "الفرس"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "الكبريت في الجدول الدوري رمزه إيه؟",
+      "correct_answer": "S",
+      "wrong_answers": [
+        "K",
+        "C",
+        "Su"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "كم عدد لاعبي فريق كرة القدم جوه الملعب؟",
+      "correct_answer": "11",
+      "wrong_answers": [
+        "9",
+        "10",
+        "12"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "أقرب كوكب للشمس؟",
+      "correct_answer": "عطارد",
+      "wrong_answers": [
+        "الزهرة",
+        "المريخ",
+        "الأرض"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "القاهرة اتسمت القاهرة سنة كام تقريباً؟",
+      "correct_answer": "969 م",
+      "wrong_answers": [
+        "500 م",
+        "1200 م",
+        "1800 م"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "question": "الغزال بيجري بسرعة تصل لكام كم/س تقريباً؟",
+      "correct_answer": "80",
+      "wrong_answers": [
+        "40",
+        "60",
+        "100"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "question": "أكبر دولة في العالم من حيث المساحة؟",
+      "correct_answer": "روسيا",
+      "wrong_answers": [
+        "الصين",
+        "كندا",
+        "أمريكا"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "question": "قلعة صلاح الدين موجودة في أنهي حي في القاهرة؟",
+      "correct_answer": "القلعة",
+      "wrong_answers": [
+        "المعادي",
+        "الزمالك",
+        "حلوان"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question": "البطيخ يعتبر فاكهة ولا خضار علمياً؟",
+      "correct_answer": "فاكهة",
+      "wrong_answers": [
+        "خضار",
+        "عشب",
+        "جذور"
+      ],
+      "difficulty": "medium"
+    }
+  ]
+}

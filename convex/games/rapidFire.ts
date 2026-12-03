@@ -1,5 +1,7 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
+import { pickItems } from "../familyContent";
+import { scheduleRefillIfLow } from "../contentGenerator";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
 
@@ -314,24 +316,15 @@ export const autoAdvance = internalMutation({
       return;
     }
 
-    // Fetch next question from gameItems (anti-repetition via LRU)
-    const usedRecords = await ctx.db
-      .query("roomItemUsage")
-      .withIndex("by_room", (q) => q.eq("roomId", args.roomId))
-      .collect();
-    const usedIds = new Set(usedRecords.map((r) => r.itemId));
-
-    const allItems = await ctx.db
-      .query("gameItems")
-      .withIndex("by_type_lastUsed", (q) => q.eq("gameType", "rapid_fire"))
-      .collect();
-
-    // Filter out Islamic categories and already-used items
-    const excludedCategories = new Set(["العقيدة", "الحديث", "الفقه", "اللغة العربية", "إسلاميات"]);
-    const candidates = allItems.filter((i) => !usedIds.has(i._id) && !excludedCategories.has(i.category));
-    const pool = candidates.length > 0 ? candidates : allItems;
-    const topN = pool.slice(0, Math.min(10, pool.length));
-    const picked = topN[Math.floor(Math.random() * topN.length)];
+    // Fetch next question via the family content engine.
+    const [picked] = await pickItems(ctx.db, {
+      gameType: "rapid_fire",
+      count: 1,
+      ageBand: room.settings?.ageBand,
+      familyId: room.familyId,
+      roomId: args.roomId,
+      excludeCategories: ["العقيدة", "الحديث", "الفقه", "اللغة العربية", "إسلاميات"],
+    });
 
     if (!picked) {
       await ctx.db.patch(args.roomId, {
@@ -341,6 +334,13 @@ export const autoAdvance = internalMutation({
       return;
     }
 
+    // Top up the pool in the background when it runs low (Groq).
+    await scheduleRefillIfLow(ctx, {
+      gameType: "rapid_fire",
+      category: "عام",
+      difficulty: room.settings?.ageBand === "kids" ? "kids" : "easy",
+    });
+
     const data = picked.itemData as any;
     const question = {
       question: data.title || data.question || data.text || "سؤال",
@@ -349,15 +349,6 @@ export const autoAdvance = internalMutation({
       category: picked.category || "",
     };
 
-    await ctx.db.insert("roomItemUsage", {
-      roomId: args.roomId,
-      itemId: picked._id,
-      usedAt: Date.now(),
-    });
-    await ctx.db.patch(picked._id, {
-      lastUsed: Date.now(),
-      useCount: (picked.useCount ?? 0) + 1,
-    });
 
     const timeLimit = state.timeLimit ?? 30;
 

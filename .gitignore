@@ -165,3 +165,4 @@ Thumbs.db
 # Node.js / Convex
 node_modules/
 convex/_generated/
+.vercel

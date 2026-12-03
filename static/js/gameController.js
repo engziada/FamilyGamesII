@@ -84,7 +84,10 @@ const gameController = (() => {
     if (_lastStatus && _lastStatus !== 'waiting' && state.status === 'waiting' && state.players.length < 2) {
       gameUI.showToast('لاعب غادر — في انتظار لاعبين', 'warning');
     }
+    const prevStatus = _lastStatus;
     _lastStatus = state.status;
+
+    scrollToTopOnMobile(state.status, prevStatus);
 
     // Determine if current player is host
     const isHost = state.host === _playerName;
@@ -264,11 +267,33 @@ const gameController = (() => {
             </table>
           </div>
         </div>
-        <div class="d-flex justify-content-center gap-2 mt-3 align-items-center">
-          <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> الرئيسية</a>
+        <div class="d-flex justify-content-center gap-2 mt-3 align-items-center flex-wrap">
+          <a href="/" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i> العودة للرئيسية
+          </a>
           <span class="text-muted small" id="end-countdown">العودة للرئيسية خلال <strong>5</strong> ثوانٍ...</span>
         </div>
       </div>`;
+  }
+
+  /**
+   * Scroll to top on mobile devices when game state transitions occur.
+   * Respects prefers-reduced-motion.
+   * @param {string} newStatus - The new game status.
+   * @param {string} oldStatus - The previous game status.
+   */
+  function scrollToTopOnMobile(newStatus, oldStatus) {
+    const mobileStatuses = ['playing', 'round_active', 'ended'];
+    if (!mobileStatuses.includes(newStatus)) return;
+    if (newStatus === oldStatus) return;
+
+    const isMobile = window.innerWidth <= 768;
+    if (!isMobile) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = prefersReducedMotion ? 'instant' : 'smooth';
+
+    window.scrollTo({ top: 0, behavior });
   }
 
   /**
@@ -279,13 +304,19 @@ const gameController = (() => {
     const leaveBtn = document.getElementById('btn-leave');
     if (leaveBtn) {
       leaveBtn.addEventListener('click', async () => {
-        if (confirm('هل تريد مغادرة الغرفة؟')) {
-          await convex.mutate(api.rooms.leaveRoom, {
-            roomId: _roomId,
-            playerName: _playerName,
-          });
-          window.location.href = '/';
+        const activeStatuses = ['playing', 'round_active', 'thinking', 'asking', 'buzzed', 'validating', 'scoring'];
+        const currentStatus = window.__lastGameState?.status;
+
+        if (activeStatuses.includes(currentStatus)) {
+          const confirmed = confirm('أنت في منتصف لعبة! المغادرة الآن قد تؤثر على بقية اللاعبين. هل تريد المغادرة؟');
+          if (!confirmed) return;
         }
+
+        await convex.mutate(api.rooms.leaveRoom, {
+          roomId: _roomId,
+          playerName: _playerName,
+        });
+        window.location.href = '/';
       });
     }
 
@@ -392,8 +423,16 @@ const gameController = (() => {
       });
     }
 
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
+    // Beforeunload warning during active game (playing / round_active)
+    // and cleanup on every unload
+    window.addEventListener('beforeunload', (e) => {
+      const activeStatuses = ['playing', 'round_active'];
+      const currentStatus = window.__lastGameState?.status;
+      if (activeStatuses.includes(currentStatus)) {
+        e.preventDefault();
+        e.returnValue = '';
+        return e.returnValue;
+      }
       convex.cleanupAll();
     });
   }

@@ -26,11 +26,15 @@ export default defineSchema({
       rounds: v.optional(v.number()),
       time_limit: v.optional(v.number()),
       teamCount: v.optional(v.number()),
+      /** Age band for content filtering: 'kids' | 'juniors' | 'family' (default). */
+      ageBand: v.optional(v.string()),
     }),
     currentPlayer: v.optional(v.string()),
     currentRound: v.optional(v.number()),
     stateVersion: v.number(),
     roomCode: v.optional(v.string()),
+    /** Optional persistent family this room belongs to (drives cross-session history). */
+    familyId: v.optional(v.id("families")),
   })
     .index("by_status", ["status"])
     .index("by_gameType", ["gameType"])
@@ -74,6 +78,8 @@ export default defineSchema({
     lastUsed: v.optional(v.number()),
     useCount: v.number(),
     source: v.optional(v.string()),
+    /** Age-band tag: 'kids' | 'easy' | 'medium' | 'hard'. Untagged items suit everyone. */
+    difficulty: v.optional(v.string()),
   })
     .index("by_type", ["gameType"])
     .index("by_type_category", ["gameType", "category"])
@@ -100,4 +106,47 @@ export default defineSchema({
     emoji: v.string(),
     createdAt: v.number(),
   }).index("by_room", ["roomId"]),
+
+  /**
+   * Families — a persistent household identity across sessions.
+   * Created once from a family code; stored on each device (localStorage).
+   * Drives cross-session "seen" history so questions never repeat until
+   * the pool for that game type + age band is exhausted, then the cycle resets.
+   */
+  families: defineTable({
+    code: v.string(),
+    name: v.optional(v.string()),
+    createdAt: v.number(),
+    lastSeenAt: v.number(),
+  }).index("by_code", ["code"]),
+
+  /**
+   * Family seen items — which content items a family has already seen,
+   * across all rooms and sessions. Cleared per (family, gameType, difficulty)
+   * bucket when the pool is exhausted so the cycle restarts.
+   */
+  /**
+   * Family scores — points accumulated per player per game per ISO week,
+   * powering the weekly family leaderboard.
+   */
+  familyScores: defineTable({
+    familyId: v.id("families"),
+    playerName: v.string(),
+    gameType: v.string(),
+    points: v.number(),
+    weekKey: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_family_week", ["familyId", "weekKey"])
+    .index("by_family_player_week", ["familyId", "playerName", "weekKey"]),
+
+  familySeenItems: defineTable({
+    familyId: v.id("families"),
+    itemId: v.id("gameItems"),
+    gameType: v.string(),
+    seenAt: v.number(),
+  })
+    .index("by_family", ["familyId"])
+    .index("by_family_item", ["familyId", "itemId"])
+    .index("by_family_gameType", ["familyId", "gameType"]),
 });

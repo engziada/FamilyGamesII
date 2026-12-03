@@ -8,6 +8,61 @@
 /* global convex, api, gameUI */
 
 window.busCompleteRenderer = (() => {
+  // ── Single source of truth for validation state ───────────────────────────
+  const _validationState = {
+    votes: {},        // { answerKey: { playerName: boolean } } — server-synced votes
+    myVotes: {},      // { answerKey: boolean } — optimistic local votes
+    playerCount: 0,   // number of players in the game
+  };
+
+  /**
+   * Reset validation state at the start of each validation phase.
+   * @param {number} playerCount
+   */
+  function resetValidationState(playerCount) {
+    _validationState.votes = {};
+    _validationState.myVotes = {};
+    _validationState.playerCount = playerCount;
+  }
+
+  /**
+   * Update a single card's visual state without re-rendering everything.
+   * @param {string} key - Answer key (playerName|encodedCat)
+   * @param {boolean} isValid
+   */
+  function updateCardUI(key, isValid) {
+    const card = document.querySelector(`[data-answer-key="${key}"]`);
+    if (!card) return;
+
+    card.classList.remove('pending', 'valid', 'invalid');
+    card.classList.add(isValid ? 'valid' : 'invalid');
+
+    // Show vote indicator
+    let indicator = card.querySelector('.user-vote-indicator');
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.className = 'user-vote-indicator';
+      card.prepend(indicator);
+    }
+    indicator.className = `user-vote-indicator ${isValid ? 'valid' : 'invalid'}`;
+    indicator.textContent = isValid ? '✓' : '✗';
+
+    // Disable vote buttons
+    card.querySelectorAll('.vote-btn').forEach(btn => { btn.disabled = true; });
+  }
+
+  /**
+   * Apply a local optimistic vote before server confirmation.
+   * Updates _validationState.myVotes and immediately calls updateCardUI (synchronous).
+   * @param {string} key
+   * @param {boolean} isValid
+   */
+  function applyOptimisticVote(key, isValid) {
+    _validationState.myVotes[key] = isValid;
+    // Update only the affected card's CSS class — no full re-render
+    updateCardUI(key, isValid);
+  }
+
   let _debounceTimer = null;
 
   function render(state, myName, roomId) {
@@ -118,6 +173,19 @@ window.busCompleteRenderer = (() => {
     const cats = gs.categories || [];
     const players = Object.keys(submissions);
 
+    // Reset validation state at the start of each validation phase render
+    resetValidationState(players.length);
+
+    // Sync server-side vote data into _validationState.votes so vote counts are accurate
+    const serverVotes = state.state?.validationVotes || {};
+    for (const [voteKey, votesMap] of Object.entries(serverVotes)) {
+      _validationState.votes[voteKey] = votesMap;
+      // Also restore myVotes from server data so already-voted cards hide buttons correctly
+      if (votesMap[myName] !== undefined) {
+        _validationState.myVotes[voteKey] = votesMap[myName];
+      }
+    }
+
     let html = `<div class="py-3"><h4 class="text-center mb-3">مرحلة التحقق من الإجابات</h4>`;
     html += `<p class="text-center text-muted">أوقف ${gs.stoppedBy || '?'} الأتوبيس</p>`;
 
@@ -153,22 +221,32 @@ window.busCompleteRenderer = (() => {
           ? `<span class="badge bg-info ms-1">${answerPlayers.length} لاعبين</span>` 
           : `<span class="badge bg-secondary ms-1">${answerPlayers[0]}</span>`;
 
-        // Check if current player has voted on this answer
+        // Check if current player can vote on this answer (cannot vote on own answers)
         const canVote = !answerPlayers.includes(myName);
         const voteKey = firstKey;
-        const answerVotes = state.state?.validationVotes?.[voteKey] || {};
-        const myVote = answerVotes[myName];
+
+        // Check if the player has already voted (optimistic local state or server-restored state)
+        const alreadyVoted = _validationState.myVotes[voteKey] !== undefined;
+
+        // Compute vote counts from _validationState.votes for multi-player display
+        const voteCount = _validationState.votes[voteKey] || {};
+        const validCount = Object.values(voteCount).filter(v => v === true).length;
+        const invalidCount = Object.values(voteCount).filter(v => v === false).length;
+        const voteCounts = _validationState.playerCount > 2
+          ? `<span class="vote-valid ms-2">✓ ${validCount}</span><span class="vote-invalid ms-1">✗ ${invalidCount}</span>`
+          : '';
 
         // Responsive layout: word and rank on one line, buttons on another for mobile
-        html += `<li class="list-group-item">
+        // data-answer-key enables updateCardUI() to find this card by key
+        html += `<li class="list-group-item" data-answer-key="${voteKey}">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span class="fw-bold">${answer} ${playerBadge}</span>
-            <span>${statusBadge}</span>
+            <span>${statusBadge}${voteCounts}</span>
           </div>
-          ${canVote ? `
+          ${canVote && !alreadyVoted ? `
           <div class="d-flex gap-2 mt-2 justify-content-start">
-            <button class="btn btn-sm ${myVote === true ? 'btn-success' : 'btn-outline-success'} vote-btn" data-key="${voteKey}" data-valid="true">✓ صح</button>
-            <button class="btn btn-sm ${myVote === false ? 'btn-danger' : 'btn-outline-danger'} vote-btn" data-key="${voteKey}" data-valid="false">✗ غلط</button>
+            <button class="btn btn-sm btn-outline-success vote-btn" data-key="${voteKey}" data-valid="true">✓ صح</button>
+            <button class="btn btn-sm btn-outline-danger vote-btn" data-key="${voteKey}" data-valid="false">✗ غلط</button>
           </div>
           ` : ''}
         </li>`;
@@ -185,13 +263,20 @@ window.busCompleteRenderer = (() => {
 
     area.innerHTML = html;
 
-    // Vote buttons
+    // Vote buttons — use optimistic update then fire Convex mutation without await
     area.querySelectorAll('.vote-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        const key = btn.dataset.key;
+        const isValid = btn.dataset.valid === 'true';
+
+        // 1. Apply optimistic update immediately (synchronous) — updates CSS and disables buttons
+        applyOptimisticVote(key, isValid);
+
+        // 2. Send to server (async — no await needed for UI update)
         convex.mutate(api.games.busComplete.submitValidationVote, {
           roomId, playerName: myName,
-          answerKey: btn.dataset.key,
-          isValid: btn.dataset.valid === 'true',
+          answerKey: key,
+          isValid,
         });
       });
     });

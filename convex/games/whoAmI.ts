@@ -8,6 +8,7 @@
  */
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
+import { pickItems } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
 
@@ -29,25 +30,14 @@ export const startRound = mutation({
     const players = await getPlayersInRoom(ctx, args.roomId);
     const state = gs.state as any;
 
-    // Fetch characters from gameItems with anti-repetition (LRU)
-    const usedRecords = await ctx.db
-      .query("roomItemUsage")
-      .withIndex("by_room", (q) => q.eq("roomId", args.roomId))
-      .collect();
-    const usedIds = new Set(usedRecords.map((r) => r.itemId));
-
-    const allItems = await ctx.db
-      .query("gameItems")
-      .withIndex("by_type_lastUsed", (q) => q.eq("gameType", "who_am_i"))
-      .collect();
-
-    // Prefer items not yet used in this room
-    const candidates = allItems.filter((i) => !usedIds.has(i._id));
-    const pool = candidates.length >= players.length ? candidates : allItems;
-
-    // Shuffle and pick enough for all players
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const picked = shuffled.slice(0, players.length);
+    // Fetch characters via the family content engine (shuffled, unseen-first).
+    const picked = await pickItems(ctx.db, {
+      gameType: "who_am_i",
+      count: players.length,
+      ageBand: room?.settings?.ageBand,
+      familyId: room?.familyId,
+      roomId: args.roomId,
+    });
 
     // Build assignments: { playerName: { name, category, hint } }
     const assignments: Record<string, any> = {};
@@ -60,16 +50,6 @@ export const startRound = mutation({
         hint: data?.hint || "",
       };
 
-      // Record usage
-      ctx.db.insert("roomItemUsage", {
-        roomId: args.roomId,
-        itemId: item._id,
-        usedAt: Date.now(),
-      });
-      ctx.db.patch(item._id, {
-        lastUsed: Date.now(),
-        useCount: (item.useCount ?? 0) + 1,
-      });
     });
 
     await ctx.db.patch(gs._id, {

@@ -1,0 +1,5 @@
+base.html -> ain-content, ark-mode-toggle
+game.html -> aiting-state, aiting-subtitle, aiting-title, ame-area, coreboard, imer-bar, imer-display, layer-count-text, layer-dots, layer-list, oom-code-display, ost-controls, ound-info, tatus-text, tn-close-room, tn-copy-code, tn-leave, tn-share-link, tn-share-waiting, tn-show-rules, tn-sound-toggle, tn-start-gam, ull-room-id
+index.html -> oast-container, odal-game-type, oin-avatar-picker-slot, oin-error, oin-name, oin-room-code, oin-room-id, oin-room-preview, ost-name, reate-error, reateGameModal, reateGameModalLabel, tn-create-room, tn-join-confirm, tn-quick-join, uickJoinModal, uickJoinModalLabel, vatar-picker-slot
+---DUPS---
+NONE

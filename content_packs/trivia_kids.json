@@ -1,0 +1,147 @@
+{
+  "game_type": "trivia",
+  "category": "أطفال",
+  "source": "family-original",
+  "items": [
+    {
+      "question": "القطة بتقول إيه؟",
+      "correct_answer": "مياو",
+      "wrong_answers": [
+        "هوهو",
+        "مواء... لا، دي غلط",
+        "كوك كوك"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "كم عدد أرجل القطة؟",
+      "correct_answer": "4",
+      "wrong_answers": [
+        "2",
+        "6",
+        "8"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "الشمس لونها إيه؟",
+      "correct_answer": "أصفر",
+      "wrong_answers": [
+        "أزرق",
+        "أخضر",
+        "بنفسجي"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "السمكة بتعيش فين؟",
+      "correct_answer": "في المية",
+      "wrong_answers": [
+        "في الشجرة",
+        "في الصحرا",
+        "على السطح"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "الفرخة بتطلع من إيه؟",
+      "correct_answer": "من البيضة",
+      "wrong_answers": [
+        "من التراب",
+        "من البحر",
+        "من الزهرة"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "إيه الحيوان اللي رقبته طويلة جداً؟",
+      "correct_answer": "الزرافة",
+      "wrong_answers": [
+        "الفيل",
+        "الأسد",
+        "القرد"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "العسل بيعمله مين؟",
+      "correct_answer": "النحلة",
+      "wrong_answers": [
+        "الفراشة",
+        "النملة",
+        "الذبابة"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "كم عدد أيام الأسبوع؟",
+      "correct_answer": "7",
+      "wrong_answers": [
+        "5",
+        "6",
+        "10"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "الجزر لونه إيه؟",
+      "correct_answer": "برتقالي",
+      "wrong_answers": [
+        "أحمر",
+        "أسود",
+        "أبيض"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "البطريق بيعيش فين؟",
+      "correct_answer": "في التلج",
+      "wrong_answers": [
+        "في الصحرا",
+        "في الغابة الحارة",
+        "تحت الأرض"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "الضفدع بيعمل إيه؟",
+      "correct_answer": "بينط",
+      "wrong_answers": [
+        "بيطير",
+        "بيزحف بس",
+        "بيجرى بس"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "إيه أكبر حيوان في البحر؟",
+      "correct_answer": "الحوت الأزرق",
+      "wrong_answers": [
+        "الدولفين",
+        "القرش",
+        "الأخطبوط"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "البقرة بتدينا إيه؟",
+      "correct_answer": "لبن",
+      "wrong_answers": [
+        "عسل",
+        "بيض",
+        "قطن"
+      ],
+      "difficulty": "kids"
+    },
+    {
+      "question": "كم عدد أصابع إيديك الاتنين؟",
+      "correct_answer": "10",
+      "wrong_answers": [
+        "8",
+        "12",
+        "20"
+      ],
+      "difficulty": "kids"
+    }
+  ]
+}
