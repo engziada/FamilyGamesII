@@ -9,7 +9,7 @@
  * - Age bands: 'kids' serves only kids items; 'juniors' serves kids/easy/medium;
  *   'family' (or no band) serves everything. Untagged items suit everyone.
  */
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { GenericDatabaseReader, GenericDatabaseWriter } from "./_generated/server";
@@ -174,6 +174,37 @@ export const getItemsForFamily = mutation({
  * answer so near-identical questions with different answers don't collide
  * (and identical ones do).
  */
+export async function seedItemsHelper(
+  db: DBWriter,
+  args: { gameType: string; category: string; source?: string; items: any[] }
+): Promise<number> {
+  let added = 0;
+  for (const item of args.items) {
+    const title = item.question ?? item.title ?? item.name ?? item.riddle ?? "";
+    const answer =
+      item.correct_answer ?? item.answer ?? String(item.is_true ?? "");
+    const contentHash = `${args.gameType}:${title}|${answer}`;
+    const dup = await db
+      .query("gameItems")
+      .withIndex("by_hash", (q) =>
+        q.eq("gameType", args.gameType).eq("contentHash", contentHash)
+      )
+      .first();
+    if (dup) continue;
+    await db.insert("gameItems", {
+      gameType: args.gameType,
+      category: args.category,
+      itemData: item,
+      contentHash,
+      useCount: 0,
+      source: args.source,
+      difficulty: item.difficulty,
+    });
+    added++;
+  }
+  return added;
+}
+
 export const seedItems = mutation({
   args: {
     gameType: v.string(),
@@ -181,32 +212,18 @@ export const seedItems = mutation({
     source: v.optional(v.string()),
     items: v.array(v.any()),
   },
+  handler: async (ctx, args) => seedItemsHelper(ctx.db, args),
+});
+
+/** Count items left for a game type (used by the refill scheduler). */
+export const poolSize = query({
+  args: { gameType: v.string() },
   handler: async (ctx, args) => {
-    let added = 0;
-    for (const item of args.items) {
-      const title = item.question ?? item.title ?? item.name ?? item.riddle ?? "";
-      const answer =
-        item.correct_answer ?? item.answer ?? String(item.is_true ?? "");
-      const contentHash = `${args.gameType}:${title}|${answer}`;
-      const dup = await ctx.db
-        .query("gameItems")
-        .withIndex("by_hash", (q) =>
-          q.eq("gameType", args.gameType).eq("contentHash", contentHash)
-        )
-        .first();
-      if (dup) continue;
-      await ctx.db.insert("gameItems", {
-        gameType: args.gameType,
-        category: args.category,
-        itemData: item,
-        contentHash,
-        useCount: 0,
-        source: args.source,
-        difficulty: item.difficulty,
-      });
-      added++;
-    }
-    return added;
+    const items = await ctx.db
+      .query("gameItems")
+      .withIndex("by_type", (q) => q.eq("gameType", args.gameType))
+      .collect();
+    return items.length;
   },
 });
 
@@ -224,4 +241,14 @@ export const familyStats = query({
     }
     return byGame;
   },
+});
+
+export const seedItemsInternal = internalMutation({
+  args: {
+    gameType: v.string(),
+    category: v.string(),
+    source: v.optional(v.string()),
+    items: v.array(v.any()),
+  },
+  handler: async (ctx, args) => seedItemsHelper(ctx.db, args),
 });
