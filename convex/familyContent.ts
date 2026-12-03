@@ -409,3 +409,33 @@ export const getWeeklyLeaderboard = query({
     return { weekKey: week, familyName: family.name, ranking, byGame: byGameList };
   },
 });
+
+/**
+ * Normalize a trivia/rapid_fire gameItems row into the question shape the
+ * games expect: { question, options, answer, category }.
+ * Handles both stored shapes:
+ *  - { title, options: [...], answer: index } (current seed shape)
+ *  - { question, correct_answer, wrong_answers: [...] } (legacy family-original rows)
+ */
+export function normalizeQuizQuestion(data: any, category: string) {
+  let options: string[] = Array.isArray(data?.options) ? data.options : [];
+  let answer = typeof data?.answer === "number" ? data.answer : 0;
+  if (options.length === 0 && data?.correct_answer != null) {
+    const wrongs: string[] = Array.isArray(data.wrong_answers)
+      ? data.wrong_answers.map(String)
+      : [];
+    const correct = String(data.correct_answer);
+    options = [correct, ...wrongs];
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    answer = options.indexOf(correct);
+  }
+  return {
+    question: data?.title || data?.question || data?.text || "سؤال",
+    options,
+    answer,
+    category: category || "",
+  };
+}

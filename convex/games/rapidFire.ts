@@ -1,6 +1,6 @@
 import { mutation, internalMutation } from "../_generated/server";
 import { v } from "convex/values";
-import { pickItems, endGameAndRecordScores } from "../familyContent";
+import { pickItems, endGameAndRecordScores, normalizeQuizQuestion } from "../familyContent";
 import { scheduleRefillIfLow } from "../contentGenerator";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
@@ -34,13 +34,7 @@ export const loadQuestion = mutation({
         excludeCategories: ["العقيدة", "الحديث", "الفقه", "اللغة العربية", "إسلاميات"],
       });
       if (!picked) throw new Error("لا يوجد محتوى متاح");
-      const data = picked.itemData as any;
-      question = {
-        question: data.title || data.question || data.text || "سؤال",
-        options: data.options || [],
-        answer: data.answer ?? 0,
-        category: picked.category || "",
-      };
+      question = normalizeQuizQuestion(picked.itemData, picked.category);
     }
 
     const state = gs.state as any;
@@ -371,13 +365,7 @@ export const autoAdvance = internalMutation({
       difficulty: room.settings?.ageBand === "kids" ? "kids" : "easy",
     });
 
-    const data = picked.itemData as any;
-    const question = {
-      question: data.title || data.question || data.text || "سؤال",
-      options: data.options || [],
-      answer: data.answer ?? 0,
-      category: picked.category || "",
-    };
+    const question = normalizeQuizQuestion(picked.itemData, picked.category);
 
 
     const timeLimit = state.timeLimit ?? 30;
