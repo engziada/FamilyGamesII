@@ -419,7 +419,13 @@ export const getWeeklyLeaderboard = query({
  */
 export function normalizeQuizQuestion(data: any, category: string) {
   let options: string[] = Array.isArray(data?.options) ? data.options : [];
-  let answer = typeof data?.answer === "number" ? data.answer : 0;
+  let answer = typeof data?.answer === "number" ? data.answer : -1;
+  // Rows with options but no answer index (correctAnswer stored as text).
+  if (options.length > 0 && answer < 0) {
+    const ca = data?.correctAnswer ?? data?.correct_answer;
+    const idx = ca != null ? options.indexOf(String(ca)) : -1;
+    answer = idx >= 0 ? idx : 0;
+  }
   if (options.length === 0 && data?.correct_answer != null) {
     const wrongs: string[] = Array.isArray(data.wrong_answers)
       ? data.wrong_answers.map(String)
