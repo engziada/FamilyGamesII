@@ -614,7 +614,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const familyCodeEl = document.getElementById('family-code');
       const familyCode = familyCodeEl.value.trim();
       localStorage.setItem('fg_family_code', familyCode);
-      const roomId = await lobby.createRoom(gameType, playerName, { ageBand }, familyCode);
+      // Omit the default band so older backends without ageBand support
+      // still accept the request (deploy backend before frontend).
+      const settings = ageBand && ageBand !== 'family' ? { ageBand } : {};
+      const roomId = await lobby.createRoom(gameType, playerName, settings, familyCode);
       await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar });
       lobby.navigateToGame(roomId, playerName, gameType, true);
     } catch (e) {
