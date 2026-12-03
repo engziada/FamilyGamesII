@@ -1,7 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
-import { ensureFamily } from "./familyContent";
+import { ensureFamily, recordFamilyScores } from "./familyContent";
 import {
   GAME_CATALOG,
   GAME_TYPES,
@@ -239,8 +239,18 @@ export const closeRoom = mutation({
       stateVersion: room.stateVersion + 1,
     });
 
-    // Then clean up all data
+    // Record scores into the family leaderboard before cleanup
     const players = await getPlayersInRoom(ctx, args.roomId);
+    if (room.familyId) {
+      await recordFamilyScores(
+        ctx.db,
+        room.familyId,
+        room.gameType,
+        players.map((p) => ({ name: p.name, score: p.score }))
+      );
+    }
+
+    // Then clean up all data
     for (const p of players) await ctx.db.delete(p._id);
 
     const gs = await getGameStateForRoom(ctx, args.roomId);

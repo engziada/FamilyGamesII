@@ -125,6 +125,21 @@ export default defineSchema({
    * across all rooms and sessions. Cleared per (family, gameType, difficulty)
    * bucket when the pool is exhausted so the cycle restarts.
    */
+  /**
+   * Family scores — points accumulated per player per game per ISO week,
+   * powering the weekly family leaderboard.
+   */
+  familyScores: defineTable({
+    familyId: v.id("families"),
+    playerName: v.string(),
+    gameType: v.string(),
+    points: v.number(),
+    weekKey: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_family_week", ["familyId", "weekKey"])
+    .index("by_family_player_week", ["familyId", "playerName", "weekKey"]),
+
   familySeenItems: defineTable({
     familyId: v.id("families"),
     itemId: v.id("gameItems"),

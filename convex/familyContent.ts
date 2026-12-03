@@ -252,3 +252,87 @@ export const seedItemsInternal = internalMutation({
   },
   handler: async (ctx, args) => seedItemsHelper(ctx.db, args),
 });
+
+/** ISO week key, e.g. "2026-W49" — leaderboard buckets reset weekly. */
+export function weekKeyOf(ts: number): string {
+  const d = new Date(ts);
+  const day = (d.getDay() + 6) % 7; // Monday = 0
+  d.setDate(d.getDate() - day + 3); // Thursday of this week
+  const firstThursday = new Date(d.getFullYear(), 0, 4);
+  const fDay = (firstThursday.getDay() + 6) % 7;
+  firstThursday.setDate(firstThursday.getDate() - fDay + 3);
+  const week =
+    1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 864e5));
+  return `${d.getFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+/**
+ * Record a room's final scores into the family leaderboard.
+ * Call before the room is closed/deleted.
+ */
+export async function recordFamilyScores(
+  db: DBWriter,
+  familyId: Id<"families">,
+  gameType: string,
+  players: { name: string; score: number }[]
+): Promise<void> {
+  const week = weekKeyOf(Date.now());
+  for (const p of players) {
+    if (!p.score || p.score <= 0) continue;
+    const existing = await db
+      .query("familyScores")
+      .withIndex("by_family_player_week", (q) =>
+        q.eq("familyId", familyId).eq("playerName", p.name).eq("weekKey", week)
+      )
+      .collect();
+    const row = existing.find(
+      (r) => r.gameType === gameType
+    );
+    if (row) {
+      await db.patch(row._id, {
+        points: row.points + p.score,
+        updatedAt: Date.now(),
+      });
+    } else {
+      await db.insert("familyScores", {
+        familyId,
+        playerName: p.name,
+        gameType,
+        points: p.score,
+        weekKey: week,
+        updatedAt: Date.now(),
+      });
+    }
+  }
+}
+
+/** Weekly leaderboard for a family code: totals + per-game breakdown. */
+export const getWeeklyLeaderboard = query({
+  args: { familyCode: v.string() },
+  handler: async (ctx, args) => {
+    const family = await ctx.db
+      .query("families")
+      .withIndex("by_code", (q) => q.eq("code", args.familyCode.trim()))
+      .unique();
+    if (!family) return null;
+    const week = weekKeyOf(Date.now());
+    const rows = await ctx.db
+      .query("familyScores")
+      .withIndex("by_family_week", (q) =>
+        q.eq("familyId", family._id).eq("weekKey", week)
+      )
+      .collect();
+    const totals: Record<string, number> = {};
+    const byGame: Record<string, Record<string, number>> = {};
+    for (const r of rows) {
+      totals[r.playerName] = (totals[r.playerName] ?? 0) + r.points;
+      byGame[r.gameType] = byGame[r.gameType] ?? {};
+      byGame[r.gameType][r.playerName] =
+        (byGame[r.gameType][r.playerName] ?? 0) + r.points;
+    }
+    const ranking = Object.entries(totals)
+      .map(([playerName, points]) => ({ playerName, points }))
+      .sort((a, b) => b.points - a.points);
+    return { weekKey: week, familyName: family.name, ranking, byGame };
+  },
+});
