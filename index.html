@@ -176,110 +176,27 @@
         </div>
     </section>
 
+<!-- Family Weekly Leaderboard (shown when a family code is saved) -->
+<div id="family-leaderboard" class="card mb-5 d-none">
+    <div class="card-body">
+        <h3 class="h5 mb-3"><i class="fas fa-trophy"></i> ترتيب العيلة الأسبوعي</h3>
+        <div id="leaderboard-week" class="text-muted small mb-2"></div>
+        <ol id="leaderboard-list" class="list-group list-group-flush"></ol>
+        <div id="leaderboard-empty" class="text-muted d-none">لسه مفيش نقاط الأسبوع ده. العبوا جولة وارجعوا هنا!</div>
+    </div>
+</div>
+
     <!-- All Games Grid (Collapsible) -->
     <section class="mb-4">
         <details open>
             <summary class="h5 mb-3 d-flex align-items-center gap-2 cursor-pointer" style="cursor: pointer;">
                 <i class="fas fa-th-large text-secondary"></i>
                 كل الألعاب
-                <span class="badge bg-light text-muted ms-auto">9 لعبة</span>
+                <span class="badge bg-light text-muted ms-auto">ألعاب تانية</span>
             </summary>
-            <div class="row g-3 mt-2">
+            <div class="row g-3 mt-2 justify-content-center">
                 
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
-                        
-                        <div class="card-body text-center d-flex flex-column mini-card-body">
-                            <div class="mini-game-icon mb-1">
-                                <i class="fas fa-mask text-secondary"></i>
-                            </div>
-                            <h6 class="mini-card-title mb-1">بدون كلام</h6>
-                            
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="charades">
-                                    لعبة جديدة
-                                </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="charades">
-                                    كيف تلعب؟
-                                </button>
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100 game-card mini-game-card opacity-50" style="position:relative;overflow:hidden;">
-                        
-                        <div class="position-absolute" style="top:12px;right:-35px;transform:rotate(45deg);background:var(--danger);color:#fff;padding:2px 40px;font-size:0.7rem;font-weight:700;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.2);">
-                            تحت الصيانة
-                        </div>
-                        
-                        <div class="card-body text-center d-flex flex-column mini-card-body">
-                            <div class="mini-game-icon mb-1">
-                                <i class="fas fa-paint-brush text-muted"></i>
-                            </div>
-                            <h6 class="mini-card-title mb-1">ارسم وخمن</h6>
-                            
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-secondary w-100" disabled>
-                                    <i class="fas fa-wrench"></i>
-                                </button>
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
-                        
-                        <div class="card-body text-center d-flex flex-column mini-card-body">
-                            <div class="mini-game-icon mb-1">
-                                <i class="fas fa-lightbulb text-secondary"></i>
-                            </div>
-                            <h6 class="mini-card-title mb-1">بنك المعلومات</h6>
-                            
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="trivia">
-                                    لعبة جديدة
-                                </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="trivia">
-                                    كيف تلعب؟
-                                </button>
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
-                        
-                        <div class="card-body text-center d-flex flex-column mini-card-body">
-                            <div class="mini-game-icon mb-1">
-                                <i class="fas fa-bolt text-secondary"></i>
-                            </div>
-                            <h6 class="mini-card-title mb-1">الأسئلة السريعة</h6>
-                            
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="rapid_fire">
-                                    لعبة جديدة
-                                </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="rapid_fire">
-                                    كيف تلعب؟
-                                </button>
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
                         
                         <div class="card-body text-center d-flex flex-column mini-card-body">
@@ -290,21 +207,19 @@
                             
                             <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
                             
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="twenty_questions">
-                                    لعبة جديدة
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="twenty_questions">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="twenty_questions">
-                                    كيف تلعب؟
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="twenty_questions" aria-label="قواعد عشرين سؤال">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
                         
                         <div class="card-body text-center d-flex flex-column mini-card-body">
@@ -313,21 +228,19 @@
                             </div>
                             <h6 class="mini-card-title mb-1">الألغاز</h6>
                             
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="riddles">
-                                    لعبة جديدة
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="riddles">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="riddles">
-                                    كيف تلعب؟
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="riddles" aria-label="قواعد الألغاز">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
                         
                         <div class="card-body text-center d-flex flex-column mini-card-body">
@@ -336,21 +249,19 @@
                             </div>
                             <h6 class="mini-card-title mb-1">أتوبيس كومبليت</h6>
                             
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="bus_complete">
-                                    لعبة جديدة
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="bus_complete">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="bus_complete">
-                                    كيف تلعب؟
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="bus_complete" aria-label="قواعد أتوبيس كومبليت">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
                         
                         <div class="card-body text-center d-flex flex-column mini-card-body">
@@ -361,21 +272,19 @@
                             
                             <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
                             
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="who_am_i">
-                                    لعبة جديدة
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="who_am_i">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="who_am_i">
-                                    كيف تلعب؟
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="who_am_i" aria-label="قواعد من أنا؟">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-lg-4">
                     <div class="card h-100 game-card mini-game-card " style="position:relative;overflow:hidden;">
                         
                         <div class="card-body text-center d-flex flex-column mini-card-body">
@@ -386,15 +295,13 @@
                             
                             <span class="badge mini-face-badge mb-2"><i class="fas fa-users"></i> وجهاً لوجه</span>
                             
-                            <div class="mt-auto mini-card-actions">
-                                
-                                <button class="btn mini-card-btn btn-outline-primary w-100 create-game-btn mb-1" data-game-type="meen_yazood">
-                                    لعبة جديدة
+                            <div class="mt-auto mini-card-actions d-flex gap-2">
+                                <button class="btn mini-card-btn btn-primary flex-grow-1 create-game-btn" data-game-type="meen_yazood">
+                                    <i class="fas fa-play me-1"></i> ابدأ
                                 </button>
-                                <button class="btn mini-card-link rules-btn" data-game-type="meen_yazood">
-                                    كيف تلعب؟
+                                <button class="btn btn-outline-secondary mini-card-rules-btn rules-btn" data-game-type="meen_yazood" aria-label="قواعد مين يزوّد؟">
+                                    <i class="fas fa-question-circle"></i>
                                 </button>
-                                
                             </div>
                         </div>
                     </div>
@@ -438,16 +345,6 @@
                 </button>
             </div>
         </div>
-    </div>
-</div>
-
-<!-- Family Weekly Leaderboard (shown when a family code is saved) -->
-<div id="family-leaderboard" class="card mt-4 d-none">
-    <div class="card-body">
-        <h3 class="h5 mb-3"><i class="fas fa-trophy"></i> ترتيب العيلة الأسبوعي</h3>
-        <div id="leaderboard-week" class="text-muted small mb-2"></div>
-        <ol id="leaderboard-list" class="list-group list-group-flush"></ol>
-        <div id="leaderboard-empty" class="text-muted d-none">لسه مفيش نقاط الأسبوع ده — يلعبوا وارجعوا هنا!</div>
     </div>
 </div>
 
