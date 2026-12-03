@@ -14,15 +14,19 @@ const lobby = (() => {
    * @param {object} [settings] - Optional game settings.
    * @returns {Promise<string>} Room ID.
    */
-  async function createRoom(gameType, playerName, settings = {}) {
+  async function createRoom(gameType, playerName, settings = {}, familyCode = '') {
     if (!playerName.trim()) {
       throw new Error('اسم اللاعب مطلوب');
     }
-    const roomId = await convex.mutate(api.rooms.createRoom, {
+    const args = {
       gameType,
       hostName: playerName.trim(),
       settings: settings || {},
-    });
+    };
+    if (familyCode && familyCode.trim()) {
+      args.familyCode = familyCode.trim();
+    }
+    const roomId = await convex.mutate(api.rooms.createRoom, args);
     return roomId;
   }
 

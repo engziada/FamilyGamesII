@@ -457,6 +457,18 @@
                     <input type="text" id="host-name" class="form-control text-end" placeholder="اكتب اسمك هنا..." dir="rtl" autofocus>
                 </div>
                 <div id="avatar-picker-slot"></div>
+                <div class="mb-3">
+                    <label for="game-age-band" class="form-label">مين بيلعب؟</label>
+                    <select id="game-age-band" class="form-select text-end" dir="rtl">
+                        <option value="family" selected>العيلة كلها</option>
+                        <option value="juniors">شباب</option>
+                        <option value="kids">أطفال</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label for="family-code" class="form-label">كود العيلة <small class="text-muted">(اختياري)</small></label>
+                    <input type="text" id="family-code" class="form-control text-end" placeholder="علشان الأسئلة متتكررش من سهرة لسهرة" dir="rtl">
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
@@ -539,6 +551,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Prefill saved family code (cross-session identity)
+  const savedFamilyCode = localStorage.getItem('fg_family_code');
+  if (savedFamilyCode) {
+    document.getElementById('family-code').value = savedFamilyCode;
+  }
+
   // ── Create Room Action ─────────────────────────────────────────────
   document.getElementById('btn-create-room').addEventListener('click', async () => {
     const btn = document.getElementById('btn-create-room');
@@ -558,7 +576,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setButtonLoading(btn, true, 'جاري الإنشاء...');
     try {
       errEl.classList.add('d-none');
-      const roomId = await lobby.createRoom(gameType, playerName, {});
+      const ageBand = document.getElementById('game-age-band').value;
+      const familyCodeEl = document.getElementById('family-code');
+      const familyCode = familyCodeEl.value.trim();
+      localStorage.setItem('fg_family_code', familyCode);
+      const roomId = await lobby.createRoom(gameType, playerName, { ageBand }, familyCode);
       await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar });
       lobby.navigateToGame(roomId, playerName, gameType, true);
     } catch (e) {
