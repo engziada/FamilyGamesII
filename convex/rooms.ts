@@ -62,7 +62,7 @@ export const createRoom = mutation({
 
     let familyId: Id<"families"> | undefined;
     if (args.familyCode && args.familyCode.trim()) {
-      familyId = await ensureFamily(ctx, args.familyCode, args.familyName);
+      familyId = await ensureFamily(ctx.db, args.familyCode, args.familyName);
     }
 
     const roomId = await ctx.db.insert("rooms", {
