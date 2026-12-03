@@ -11,7 +11,7 @@ import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
 export const loadQuestion = mutation({
   args: {
     roomId: v.id("rooms"),
-    question: v.any(),
+    question: v.optional(v.any()),
   },
   handler: async (ctx, args) => {
     const gs = await getGameStateForRoom(ctx, args.roomId);
@@ -20,13 +20,35 @@ export const loadQuestion = mutation({
     const room = await ctx.db.get(args.roomId);
     if (!room) return;
 
+    // No question supplied: pick the first one through the family content
+    // engine (non-repeating, age-band aware) instead of a hard-coded default.
+    let question = args.question;
+    if (!question) {
+      const [picked] = await pickItems(ctx.db, {
+        gameType: "rapid_fire",
+        count: 1,
+        ageBand: room.settings?.ageBand,
+        familyId: room.familyId,
+        roomId: args.roomId,
+        excludeCategories: ["العقيدة", "الحديث", "الفقه", "اللغة العربية", "إسلاميات"],
+      });
+      if (!picked) throw new Error("لا يوجد محتوى متاح");
+      const data = picked.itemData as any;
+      question = {
+        question: data.title || data.question || data.text || "سؤال",
+        options: data.options || [],
+        answer: data.answer ?? 0,
+        category: picked.category || "",
+      };
+    }
+
     const state = gs.state as any;
     const timeLimit = state.timeLimit ?? 30;
 
     await ctx.db.patch(gs._id, {
       state: {
         ...state,
-        currentQuestion: args.question,
+        currentQuestion: question,
         buzzedPlayer: null,
         buzzFailed: [],
         questionActive: true,
@@ -181,6 +203,12 @@ export const submitBuzzAnswer = mutation({
         status: "round_active",
         stateVersion: room.stateVersion + 1,
       });
+      // The buzz bumped the version, which cancelled the original question
+      // timer. Re-arm it so the round cannot stall when nobody else buzzes.
+      await ctx.scheduler.runAfter(15_000, internal.games.rapidFire.handleQuestionTimeout, {
+        roomId: args.roomId,
+        expectedVersion: room.stateVersion + 1,
+      });
     }
 
     return { correct: false };
@@ -241,6 +269,12 @@ export const handleBuzzTimeout = internalMutation({
       await ctx.db.patch(args.roomId, {
         status: "round_active",
         stateVersion: room.stateVersion + 1,
+      });
+      // The buzz bumped the version, which cancelled the original question
+      // timer. Re-arm it so the round cannot stall when nobody else buzzes.
+      await ctx.scheduler.runAfter(15_000, internal.games.rapidFire.handleQuestionTimeout, {
+        roomId: args.roomId,
+        expectedVersion: room.stateVersion + 1,
       });
     }
   },

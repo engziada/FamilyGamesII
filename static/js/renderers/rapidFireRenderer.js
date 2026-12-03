@@ -48,14 +48,8 @@ window.rapidFireRenderer = (() => {
               options: item.content?.options || item.options || [],
               answer: item.content?.answer ?? item.answer ?? 0,
             };
-          } else {
-            q = {
-              question: "ما هي عاصمة فرنسا؟",
-              options: ["باريس", "ليون", "مرسيليا", "نيس"],
-              answer: 0,
-            };
           }
-          await convex.mutate(api.games.rapidFire.loadQuestion, { roomId, question: q });
+          await convex.mutate(api.games.rapidFire.loadQuestion, { roomId, ...(q ? { question: q } : {}) });
         });
       } else {
         area.innerHTML = `

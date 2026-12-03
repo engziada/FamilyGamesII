@@ -1727,3 +1727,15 @@ html { overflow-x: clip; }
 .mini-card-actions { flex-direction: row; align-items: stretch; }
 .mini-card-btn { white-space: nowrap; }
 @media (max-width: 576px) { header { padding-top: 3rem; } }
+
+/* Dark theme: Bootstrap's .text-muted is too dark on dark surfaces */
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-secondary {
+    color: #b8bfd0 !important;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .text-muted,
+    :root:not([data-theme="light"]) .text-secondary {
+        color: #b8bfd0 !important;
+    }
+}
