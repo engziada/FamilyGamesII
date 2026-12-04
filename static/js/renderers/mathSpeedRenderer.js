@@ -1,9 +1,11 @@
 /**
- * Math Speed Renderer — one easy problem per round, everyone races to answer.
- * First correct answer wins the round; points grow with speed.
+ * Math Speed Renderer — one multi-step problem per round, everyone races to
+ * answer. First correct answer wins the round; points grow with speed.
  *
- * The problem arrives without its answer (the backend strips it), and the
- * answer is graded server-side, so the client only ever sends a number.
+ * The problem arrives as text without its answer (the backend strips it), and
+ * the answer is graded server-side, so the client only ever sends a number.
+ * The host picks the level, the number of problems and the seconds per problem
+ * when the room is created; they are shown here so everyone knows the setup.
  */
 
 /* global convex, api, timer, sound, gameUI */
@@ -12,6 +14,13 @@ window.mathSpeedRenderer = (() => {
   // Problem index currently drawn, and the one the countdown is running for.
   let _drawnIndex = -1;
   let _timerIndex = -1;
+
+  const LEVEL_NAMES = { medium: 'متوسط', hard: 'صعب', expert: 'خبير' };
+
+  function setupLine(gs) {
+    const level = LEVEL_NAMES[gs.level] || 'صعب';
+    return `المستوى: ${level} • ${gs.maxProblems || 10} سؤال • ${gs.timeLimit || 15} ثانية للسؤال`;
+  }
 
   function render(state, myName, roomId) {
     const gs = state.state;
@@ -64,6 +73,7 @@ window.mathSpeedRenderer = (() => {
           <div class="text-center py-4">
             <h5 class="mb-3">السؤال ${index + 1} / ${max}</h5>
             <p class="text-muted">في انتظار المضيف يبدأ السؤال...</p>
+            <p class="text-muted small mb-0">${setupLine(gs)}</p>
           </div>`;
       }
       return;
@@ -77,7 +87,8 @@ window.mathSpeedRenderer = (() => {
         <button id="btn-start-math-round" class="btn btn-primary btn-lg mt-2">
           <i class="fas fa-calculator me-2"></i> ابدأ السؤال
         </button>
-        <p class="text-muted small mt-3">الأسرع في الإجابة الصح بياخد النقاط</p>
+        <p class="text-muted small mt-3 mb-1">${setupLine(gs)}</p>
+        <p class="text-muted small">الأسرع في الإجابة الصح بياخد النقاط</p>
       </div>`;
 
     document.getElementById('btn-start-math-round')?.addEventListener('click', async (e) => {
@@ -111,7 +122,7 @@ window.mathSpeedRenderer = (() => {
           <h5 class="mb-3">السؤال ${index + 1} / ${max}</h5>
           <div class="card mx-auto" style="max-width: 520px;">
             <div class="card-body">
-              <div class="display-4 fw-bold mb-4" dir="ltr">${p.a} ${p.op} ${p.b} = ?</div>
+              <div class="display-4 fw-bold mb-4" dir="ltr">${p.text} = ?</div>
               <div class="input-group input-group-lg mx-auto" style="max-width: 320px;">
                 <input id="math-answer" type="text" inputmode="numeric" autocomplete="off"
                        class="form-control text-center" placeholder="؟" aria-label="الإجابة">

@@ -16,7 +16,7 @@ import { v } from "convex/values";
 import { endGameAndRecordScores } from "../familyContent";
 import { internal } from "../_generated/api";
 import { getGameStateForRoom, findPlayer, getPlayersInRoom } from "../helpers";
-import { generateProblem, formatProblem, pointsForAnswer } from "./mathSpeedLogic";
+import { generateProblem, pointsForAnswer } from "./mathSpeedLogic";
 
 /** Seconds per problem when the room did not set a time limit. */
 const DEFAULT_TIME_LIMIT = 15;
@@ -25,7 +25,7 @@ const RESULT_PAUSE_MS = 3000;
 
 /** Generate the next problem, arm the round timer, and publish it. */
 async function beginProblem(ctx: any, room: any, gs: any, state: any) {
-  const problem = generateProblem(room.settings?.ageBand);
+  const problem = generateProblem(state.level);
   const timeLimit = state.timeLimit ?? DEFAULT_TIME_LIMIT;
   const newVersion = room.stateVersion + 1;
 
@@ -116,7 +116,7 @@ export const submitAnswer = mutation({
     const startedAt = state.roundStartedAt ?? Date.now();
     const elapsedMs = Math.max(0, Date.now() - startedAt);
     const correct = args.answer === state.currentProblem.answer;
-    const problemText = formatProblem(state.currentProblem);
+    const problemText = state.currentProblem.text;
     const problemIndex = (state.problemIndex ?? 0) + 1;
     const answeredPlayers = [...(state.answeredPlayers ?? []), args.playerName];
 
@@ -225,7 +225,7 @@ export const handleProblemTimeout = internalMutation({
         problemIndex,
         lastResult: {
           timeout: true,
-          problem: formatProblem(state.currentProblem),
+          problem: state.currentProblem.text,
           correctAnswer: state.currentProblem.answer,
         },
       },
