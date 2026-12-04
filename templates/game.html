@@ -170,6 +170,8 @@
 <script src="{{ url_for('static', filename='js/renderers/triviaRenderer.js') }}"></script>
 {% elif game_type == 'rapid_fire' %}
 <script src="{{ url_for('static', filename='js/renderers/rapidFireRenderer.js') }}"></script>
+{% elif game_type == 'math_speed' %}
+<script src="{{ url_for('static', filename='js/renderers/mathSpeedRenderer.js') }}"></script>
 {% elif game_type == 'twenty_questions' %}
 <script src="{{ url_for('static', filename='js/renderers/twentyQRenderer.js') }}"></script>
 {% elif game_type == 'riddles' %}

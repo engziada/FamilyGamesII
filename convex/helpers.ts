@@ -10,6 +10,7 @@ export const GAME_TYPES = [
   "pictionary",
   "trivia",
   "rapid_fire",
+  "math_speed",
   "twenty_questions",
   "riddles",
   "bus_complete",
@@ -28,6 +29,7 @@ export const GAME_CATALOG: Record<
   pictionary: { title: "ارسم وخمن", icon: "fa-paint-brush", mouthBased: false, disabled: true },
   trivia: { title: "بنك المعلومات", icon: "fa-lightbulb", mouthBased: false },
   rapid_fire: { title: "الأسئلة السريعة", icon: "fa-bolt", mouthBased: false },
+  math_speed: { title: "حساب سريع", icon: "fa-calculator", mouthBased: false },
   twenty_questions: {
     title: "عشرين سؤال",
     icon: "fa-question-circle",

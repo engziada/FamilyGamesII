@@ -170,6 +170,7 @@ function getStartStatus(gameType: string): RoomStatus {
       return "round_active";
     case "trivia":
     case "rapid_fire":
+    case "math_speed":
     case "riddles":
       return "round_active";
     case "meen_yazood":
@@ -225,6 +226,21 @@ function buildInitialState(
         buzzFailed: [],
         questionActive: false,
         timeLimit,
+      };
+
+    case "math_speed":
+      // Every player answers the same generated problem; the first correct
+      // answer wins the round. Problems are generated server-side per round.
+      return {
+        currentProblem: null,
+        problemIndex: 0,
+        maxProblems: rounds,
+        roundActive: false,
+        roundStartedAt: null,
+        roundWinner: null,
+        answeredPlayers: [],
+        lastResult: null,
+        timeLimit: settings?.time_limit ?? 15,
       };
 
     case "twenty_questions":
@@ -350,6 +366,15 @@ function filterStateForPlayer(
       if (state.currentQuestion) {
         const { answer, ...safeQuestion } = state.currentQuestion;
         return { ...state, currentQuestion: safeQuestion };
+      }
+      return state;
+    }
+
+    case "math_speed": {
+      // Never expose the answer before a player commits to one.
+      if (state.currentProblem) {
+        const { answer, ...safeProblem } = state.currentProblem;
+        return { ...state, currentProblem: safeProblem };
       }
       return state;
     }

@@ -199,6 +199,7 @@ const gameController = (() => {
       case 'pictionary': return window.pictionaryRenderer || null;
       case 'trivia': return window.triviaRenderer || null;
       case 'rapid_fire': return window.rapidFireRenderer || null;
+      case 'math_speed': return window.mathSpeedRenderer || null;
       case 'twenty_questions': return window.twentyQRenderer || null;
       case 'riddles': return window.riddlesRenderer || null;
       case 'bus_complete': return window.busCompleteRenderer || null;
