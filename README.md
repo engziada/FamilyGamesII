@@ -10,7 +10,7 @@ A modern Arabic-first multiplayer party games platform with real-time gameplay p
 | Pictionary | ارسم وخمّن | Draw & guess |
 | Trivia | بنك المعلومات | Multiple choice |
 | Rapid Fire | الأسئلة السريعة | Buzz-in speed |
-| Math Speed | حساب سريع | Multi-step math race, speed-weighted scoring |
+| Math Speed | حساب سريع | Multi-step math race, ranked scoring (fastest correct answers score more) |
 | Twenty Questions | عشرين سؤال | Yes/No deduction (face-to-face) |
 | Riddles | الألغاز | 3-attempt solve with hints |
 | Bus Complete | أتوبيس كومبليت | Category fill race |

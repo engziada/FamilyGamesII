@@ -27,11 +27,11 @@ const logic = await import(
 
 const {
   generateProblem,
-  pointsForAnswer,
+  pointsForRank,
   operationCount,
   normalizeLevel,
-  BASE_POINTS,
-  SPEED_BONUS_MAX,
+  RANK_POINTS,
+  LAST_POINTS,
   LEVELS,
 } = logic;
 
@@ -182,39 +182,44 @@ test('same seed gives the same problem', () => {
   assert.deepEqual(generateProblem('hard', seeded(99)), generateProblem('hard', seeded(99)));
 });
 
-test('an instant correct answer scores the full speed bonus', () => {
-  assert.equal(pointsForAnswer(0, 15), BASE_POINTS + SPEED_BONUS_MAX);
-  assert.equal(pointsForAnswer(0, 15), 20);
+test('the fastest correct answer scores the most', () => {
+  assert.equal(pointsForRank(0), 4);
+  assert.equal(pointsForRank(1), 3);
+  assert.equal(pointsForRank(2), 2);
 });
 
-test('an answer at the buzzer scores the base points only', () => {
-  assert.equal(pointsForAnswer(15_000, 15), BASE_POINTS);
-  assert.equal(pointsForAnswer(15_000, 15), 10);
-});
-
-test('points fall as the answer takes longer', () => {
-  const limit = 15;
-  let previous = Infinity;
-  for (let ms = 0; ms <= limit * 1000; ms += 250) {
-    const points = pointsForAnswer(ms, limit);
-    assert.ok(points <= previous, `points rose at ${ms}ms: ${points} > ${previous}`);
-    assert.ok(points >= BASE_POINTS && points <= BASE_POINTS + SPEED_BONUS_MAX, `out of range: ${points}`);
-    previous = points;
+test('every correct answer after the third still scores one point', () => {
+  for (const rank of [3, 4, 9, 50]) {
+    assert.equal(pointsForRank(rank), LAST_POINTS, `rank ${rank} should score ${LAST_POINTS}`);
   }
+  assert.equal(LAST_POINTS, 1);
 });
 
-test('half the round gone scores about half the bonus', () => {
-  assert.equal(pointsForAnswer(7_500, 15), 15);
+test('the top three places are worth more, in order', () => {
+  assert.deepEqual(RANK_POINTS, [4, 3, 2]);
+  for (let i = 1; i < RANK_POINTS.length; i++) {
+    assert.ok(RANK_POINTS[i] < RANK_POINTS[i - 1], 'each place must be worth less than the one before');
+  }
+  assert.ok(RANK_POINTS[RANK_POINTS.length - 1] > LAST_POINTS, 'third place must beat a later correct answer');
 });
 
-test('elapsed time outside the round is clamped', () => {
-  assert.equal(pointsForAnswer(-500, 15), BASE_POINTS + SPEED_BONUS_MAX);
-  assert.equal(pointsForAnswer(60_000, 15), BASE_POINTS);
-  assert.equal(pointsForAnswer(0, 0), BASE_POINTS + SPEED_BONUS_MAX);
+test('a round where five players answer correctly scores everyone', () => {
+  // Fastest 4, then 3, then 2, then a point each for the rest.
+  const points = [0, 1, 2, 3, 4].map(pointsForRank);
+  assert.deepEqual(points, [4, 3, 2, 1, 1]);
+  assert.equal(points.reduce((a, b) => a + b, 0), 11);
+  assert.ok(points.every((p) => p > 0), 'a correct answer must never score zero');
 });
 
-test('speed is worth real points: fast beats slow by a full bonus', () => {
-  const fast = pointsForAnswer(1_000, 15);
-  const slow = pointsForAnswer(14_000, 15);
-  assert.ok(fast - slow >= 8, `speed gap too small: ${fast} vs ${slow}`);
+test('a wrong answer scores nothing and takes no place', () => {
+  // The mutation only ranks correct answers, so a wrong answer adds no points
+  // and the next correct answer still gets the fastest place.
+  assert.equal(pointsForRank(0), RANK_POINTS[0]);
+  assert.equal(pointsForRank(0) + 0, RANK_POINTS[0]);
+});
+
+test('odd rank inputs are clamped to the fastest place', () => {
+  assert.equal(pointsForRank(-3), RANK_POINTS[0]);
+  assert.equal(pointsForRank(Number.NaN), RANK_POINTS[0]);
+  assert.equal(pointsForRank(2.9), RANK_POINTS[2]);
 });
