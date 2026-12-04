@@ -230,9 +230,9 @@ function buildInitialState(
       };
 
     case "math_speed": {
-      // Every player answers the same generated problem; the first correct
-      // answer wins the round. The host picks the level, the number of
-      // problems and the seconds per problem when the room is created.
+      // Every player answers the same generated problem. Every correct answer
+      // scores, more for the three fastest; the host picks the level, the
+      // number of problems and the seconds per problem when the room is created.
       const level = normalizeLevel(settings?.level);
       const wantedRounds = Number(settings?.rounds);
       const wantedSeconds = Number(settings?.time_limit);
@@ -243,7 +243,7 @@ function buildInitialState(
         level,
         roundActive: false,
         roundStartedAt: null,
-        roundWinner: null,
+        roundScorers: [],
         answeredPlayers: [],
         lastResult: null,
         timeLimit: Math.min(Math.max(Math.round(Number.isFinite(wantedSeconds) && wantedSeconds > 0 ? wantedSeconds : 15), 5), 60),

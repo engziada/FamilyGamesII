@@ -1,6 +1,7 @@
 /**
  * Math Speed Renderer — one multi-step problem per round, everyone races to
- * answer. First correct answer wins the round; points grow with speed.
+ * answer. Every correct answer scores; the three fastest correct answers score
+ * more, in order.
  *
  * The problem arrives as text without its answer (the backend strips it), and
  * the answer is graded server-side, so the client only ever sends a number.
@@ -41,22 +42,33 @@ window.mathSpeedRenderer = (() => {
     renderProblem(area, state, gs, myName, roomId);
   }
 
-  /** Between rounds: who won, the answer, and the points it earned. */
+  /** Between rounds: the answer, and everyone who scored, fastest first. */
   function renderResult(area, lr) {
     _drawnIndex = -1;
+    const scorers = lr.scorers || [];
     const title = lr.timeout
       ? 'انتهى الوقت! ⏰'
-      : lr.noWinner
+      : scorers.length === 0
         ? 'محدش جاوب صح 😅'
-        : `${lr.player} جاوب أسرع! 🎉`;
-    const points = lr.points
-      ? `<div class="badge bg-success fs-6 mt-2">+${lr.points} نقطة في ${(lr.elapsedMs / 1000).toFixed(1)} ثانية</div>`
+        : `${scorers[0].player} كان الأسرع! 🎉`;
+    const rows = scorers
+      .map((s) => `
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>${s.player}</span>
+            <span>
+              <span class="badge bg-success">+${s.points}</span>
+              <span class="text-muted small ms-2">${(s.elapsedMs / 1000).toFixed(1)} ث</span>
+            </span>
+          </li>`)
+      .join('');
+    const list = rows
+      ? `<ul class="list-group list-group-flush mt-3 mx-auto" style="max-width: 420px;">${rows}</ul>`
       : '';
     area.innerHTML = `
       <div class="text-center py-4 animate__animated animate__fadeIn">
         <h4 class="mb-3">${title}</h4>
         <p class="fs-5 mb-2" dir="ltr">${lr.problem || ''} = <strong>${lr.correctAnswer}</strong></p>
-        ${points}
+        ${list}
       </div>`;
   }
 
@@ -88,7 +100,7 @@ window.mathSpeedRenderer = (() => {
           <i class="fas fa-calculator me-2"></i> ابدأ السؤال
         </button>
         <p class="text-muted small mt-3 mb-1">${setupLine(gs)}</p>
-        <p class="text-muted small">الأسرع في الإجابة الصح بياخد النقاط</p>
+        <p class="text-muted small">كل إجابة صح بتاخد نقاط — والأسرع ٣ بياخدوا أكتر</p>
       </div>`;
 
     document.getElementById('btn-start-math-round')?.addEventListener('click', async (e) => {
@@ -156,7 +168,7 @@ window.mathSpeedRenderer = (() => {
     if (status) {
       status.textContent = answered
         ? `تم إرسال إجابتك — ${answeredCount} من ${total} جاوبوا. استنى باقي اللاعبين...`
-        : `${answeredCount} من ${total} جاوبوا. الأسرع في الإجابة الصح بياخد النقاط.`;
+        : `${answeredCount} من ${total} جاوبوا. كل إجابة صح بتاخد نقاط — والأسرع ٣ بياخدوا أكتر.`;
     }
   }
 

@@ -5,9 +5,8 @@
  * the backend before a player commits to one. Every problem has at least two
  * operations; the level decides how many and how big.
  *
- * Scoring is speed-weighted: a correct answer is worth BASE_POINTS plus a bonus
- * that shrinks the longer the player takes, so the fastest correct answer in a
- * round scores the most.
+ * Scoring: every correct answer in a round scores, and the three fastest
+ * correct answers score more, in order. A wrong answer scores nothing.
  *
  * This module has no Convex imports on purpose, so it can be unit-tested with
  * `node --test`.
@@ -24,10 +23,10 @@ export interface MathProblem {
 export const LEVELS: MathLevel[] = ["medium", "hard", "expert"];
 export const DEFAULT_LEVEL: MathLevel = "hard";
 
-/** Points a correct answer is always worth. */
-export const BASE_POINTS = 10;
-/** Extra points for answering instantly; falls to 0 at the time limit. */
-export const SPEED_BONUS_MAX = 10;
+/** Points for the fastest, second and third correct answers in a round. */
+export const RANK_POINTS = [4, 3, 2];
+/** Points for every correct answer after the third. */
+export const LAST_POINTS = 1;
 
 type Rng = () => number;
 type Builder = (rng: Rng) => MathProblem;
@@ -211,15 +210,13 @@ export function generateProblem(
 }
 
 /**
- * Points for a correct answer: BASE_POINTS plus up to SPEED_BONUS_MAX for
- * speed. Linear in the fraction of the round still left, so an instant answer
- * scores 20 and one at the buzzer scores 10.
+ * Points for a correct answer, by how many players already answered correctly
+ * in this round (0 = the fastest correct answer). Everyone who answers
+ * correctly scores; the first three score more, in order.
  */
-export function pointsForAnswer(elapsedMs: number, timeLimitSec: number): number {
-  const limitMs = Math.max(1, timeLimitSec) * 1000;
-  const used = Math.max(0, Math.min(limitMs, elapsedMs));
-  const remainingFraction = 1 - used / limitMs;
-  return BASE_POINTS + Math.round(SPEED_BONUS_MAX * remainingFraction);
+export function pointsForRank(correctSoFar: number): number {
+  const i = Number.isFinite(correctSoFar) ? Math.max(0, Math.floor(correctSoFar)) : 0;
+  return i < RANK_POINTS.length ? RANK_POINTS[i] : LAST_POINTS;
 }
 
 /** How many operations a rendered problem contains (2 or more). */
