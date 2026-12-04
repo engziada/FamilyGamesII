@@ -23,6 +23,12 @@
     "mouthBased": false,
     "disabled": false
   },
+  "math_speed": {
+    "title": "حساب سريع",
+    "icon": "fa-calculator",
+    "mouthBased": false,
+    "disabled": false
+  },
   "twenty_questions": {
     "title": "عشرين سؤال",
     "icon": "fa-question-circle",

@@ -45,6 +45,7 @@ export const createRoom = mutation({
         time_limit: v.optional(v.number()),
         teamCount: v.optional(v.number()),
         ageBand: v.optional(v.string()),
+        level: v.optional(v.string()),
       })
     ),
     /** Optional persistent family code — links the room to cross-session

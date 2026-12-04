@@ -28,6 +28,8 @@ export default defineSchema({
       teamCount: v.optional(v.number()),
       /** Age band for content filtering: 'kids' | 'juniors' | 'family' (default). */
       ageBand: v.optional(v.string()),
+      /** Level for games that generate their own problems: 'medium' | 'hard' | 'expert'. */
+      level: v.optional(v.string()),
     }),
     currentPlayer: v.optional(v.string()),
     currentRound: v.optional(v.number()),

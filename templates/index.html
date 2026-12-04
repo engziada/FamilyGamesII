@@ -155,13 +155,43 @@
                     <input type="text" id="host-name" class="form-control text-end" placeholder="اكتب اسمك هنا..." dir="rtl" autofocus>
                 </div>
                 <div id="avatar-picker-slot"></div>
-                <div class="mb-3">
+                <div class="mb-3" id="age-band-block">
                     <label for="game-age-band" class="form-label">مين بيلعب؟</label>
                     <select id="game-age-band" class="form-select text-end" dir="rtl">
                         <option value="family" selected>العيلة كلها</option>
                         <option value="juniors">شباب</option>
                         <option value="kids">أطفال</option>
                     </select>
+                </div>
+                <!-- Math Speed: level, number of problems, seconds per problem -->
+                <div id="math-speed-settings" class="d-none">
+                    <div class="mb-3">
+                        <label for="math-level" class="form-label">مستوى المسائل</label>
+                        <select id="math-level" class="form-select text-end" dir="rtl">
+                            <option value="medium">متوسط — عمليتين</option>
+                            <option value="hard" selected>صعب — ٣ عمليات وقسمة</option>
+                            <option value="expert">خبير — ٣-٤ عمليات وأقواس</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label for="math-rounds" class="form-label">عدد الأسئلة</label>
+                            <select id="math-rounds" class="form-select text-end" dir="rtl">
+                                <option value="10" selected>١٠</option>
+                                <option value="15">١٥</option>
+                                <option value="20">٢٠</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="math-seconds" class="form-label">ثواني للسؤال</label>
+                            <select id="math-seconds" class="form-select text-end" dir="rtl">
+                                <option value="10">١٠</option>
+                                <option value="15" selected>١٥</option>
+                                <option value="20">٢٠</option>
+                                <option value="30">٣٠</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
                 <div class="mb-2">
                     <label for="family-code" class="form-label">كود العيلة <small class="text-muted">(اختياري)</small></label>
@@ -232,6 +262,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('modal-game-type').value = gameType;
       document.getElementById('createGameModalLabel').textContent = gameTitle + ' — غرفة جديدة';
       document.getElementById('create-error').classList.add('d-none');
+      // Math Speed has its own level / rounds / time choices instead of an age band.
+      const isMathSpeed = gameType === 'math_speed';
+      document.getElementById('math-speed-settings').classList.toggle('d-none', !isMathSpeed);
+      document.getElementById('age-band-block').classList.toggle('d-none', isMathSpeed);
       new bootstrap.Modal(document.getElementById('createGameModal')).show();
     });
   });
@@ -292,6 +326,11 @@ document.addEventListener('DOMContentLoaded', () => {
       // Omit the default band so older backends without ageBand support
       // still accept the request (deploy backend before frontend).
       const settings = ageBand && ageBand !== 'family' ? { ageBand } : {};
+      if (gameType === 'math_speed') {
+        settings.level = document.getElementById('math-level').value;
+        settings.rounds = parseInt(document.getElementById('math-rounds').value, 10);
+        settings.time_limit = parseInt(document.getElementById('math-seconds').value, 10);
+      }
       const roomId = await lobby.createRoom(gameType, playerName, settings, familyCode);
       await convex.mutate(api.rooms.setAvatar, { roomId, playerName, avatar });
       lobby.navigateToGame(roomId, playerName, gameType, true);

@@ -5,6 +5,7 @@ import {
   findPlayer,
   getGameStateForRoom,
 } from "./helpers";
+import { normalizeLevel } from "./games/mathSpeedLogic";
 
 /**
  * Initialize game state when host starts the game.
@@ -170,6 +171,7 @@ function getStartStatus(gameType: string): RoomStatus {
       return "round_active";
     case "trivia":
     case "rapid_fire":
+    case "math_speed":
     case "riddles":
       return "round_active";
     case "meen_yazood":
@@ -226,6 +228,27 @@ function buildInitialState(
         questionActive: false,
         timeLimit,
       };
+
+    case "math_speed": {
+      // Every player answers the same generated problem; the first correct
+      // answer wins the round. The host picks the level, the number of
+      // problems and the seconds per problem when the room is created.
+      const level = normalizeLevel(settings?.level);
+      const wantedRounds = Number(settings?.rounds);
+      const wantedSeconds = Number(settings?.time_limit);
+      return {
+        currentProblem: null,
+        problemIndex: 0,
+        maxProblems: Math.min(Math.max(Math.round(Number.isFinite(wantedRounds) && wantedRounds > 0 ? wantedRounds : 10), 5), 30),
+        level,
+        roundActive: false,
+        roundStartedAt: null,
+        roundWinner: null,
+        answeredPlayers: [],
+        lastResult: null,
+        timeLimit: Math.min(Math.max(Math.round(Number.isFinite(wantedSeconds) && wantedSeconds > 0 ? wantedSeconds : 15), 5), 60),
+      };
+    }
 
     case "twenty_questions":
       return {
@@ -350,6 +373,15 @@ function filterStateForPlayer(
       if (state.currentQuestion) {
         const { answer, ...safeQuestion } = state.currentQuestion;
         return { ...state, currentQuestion: safeQuestion };
+      }
+      return state;
+    }
+
+    case "math_speed": {
+      // Never expose the answer before a player commits to one.
+      if (state.currentProblem) {
+        const { answer, ...safeProblem } = state.currentProblem;
+        return { ...state, currentProblem: safeProblem };
       }
       return state;
     }

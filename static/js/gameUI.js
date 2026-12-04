@@ -212,7 +212,7 @@ const gameUI = (() => {
   function updateRoundInfo(currentRound, settings, gameState) {
     const el = document.getElementById('round-info');
     if (!el) return;
-    const maxRounds = gameState?.maxRounds || gameState?.maxQuestions || settings?.rounds || 10;
+    const maxRounds = gameState?.maxRounds || gameState?.maxQuestions || gameState?.maxProblems || settings?.rounds || 10;
     el.textContent = `الجولة ${currentRound || 0} / ${maxRounds}`;
   }
 

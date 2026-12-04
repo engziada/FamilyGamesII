@@ -8,6 +8,7 @@ GAME_CATALOG = {
     'pictionary':        {'title': 'ارسم وخمن',        'icon': 'fa-paint-brush',     'mouthBased': False, 'disabled': True},
     'trivia':            {'title': 'بنك المعلومات',     'icon': 'fa-lightbulb',       'mouthBased': False, 'disabled': False},
     'rapid_fire':        {'title': 'الأسئلة السريعة',   'icon': 'fa-bolt',            'mouthBased': False, 'disabled': False},
+    'math_speed':        {'title': 'حساب سريع',        'icon': 'fa-calculator',      'mouthBased': False, 'disabled': False},
     'twenty_questions':  {'title': 'عشرين سؤال',       'icon': 'fa-question-circle', 'mouthBased': True, 'disabled': False},
     'riddles':           {'title': 'الألغاز',           'icon': 'fa-brain',           'mouthBased': False, 'disabled': False},
     'bus_complete':      {'title': 'أتوبيس كومبليت',    'icon': 'fa-bus',             'mouthBased': False, 'disabled': False},
