@@ -12,24 +12,46 @@ import {
 } from "./helpers";
 
 /**
- * Generate a unique 4-digit room code.
+ * Generate a unique 6-digit room code.
+ *
+ * Four digits gave 9,000 possible rooms (1000-9999) drawn from Math.random,
+ * which is small enough to walk and not a cryptographic source. Six digits
+ * takes the space to 900,000, and the code is drawn from the platform CSPRNG
+ * when the runtime has one.
  */
+const ROOM_CODE_MIN = 100000;
+const ROOM_CODE_SPAN = 900000; // 100000..999999
+const ROOM_CODE_ATTEMPTS = 20;
+
+function randomRoomCode(): string {
+  const c = (globalThis as any).crypto;
+  if (c && typeof c.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    // Rejection sampling keeps the distribution flat: discard the tail that
+    // would otherwise make the lowest codes slightly more likely.
+    const limit = Math.floor(0x100000000 / ROOM_CODE_SPAN) * ROOM_CODE_SPAN;
+    let n: number;
+    do {
+      c.getRandomValues(buf);
+      n = buf[0];
+    } while (n >= limit);
+    return (ROOM_CODE_MIN + (n % ROOM_CODE_SPAN)).toString();
+  }
+  return (ROOM_CODE_MIN + Math.floor(Math.random() * ROOM_CODE_SPAN)).toString();
+}
+
 async function generateRoomCode(ctx: any): Promise<string> {
-  // Generate random 4-digit code (1000-9999)
-  let code: string;
-  let attempts = 0;
-  do {
-    code = Math.floor(1000 + Math.random() * 9000).toString();
-    // Check if code exists
+  for (let attempt = 0; attempt < ROOM_CODE_ATTEMPTS; attempt++) {
+    const code = randomRoomCode();
     const existing = await ctx.db
       .query("rooms")
       .withIndex("by_roomCode", (q: any) => q.eq("roomCode", code))
       .first();
     if (!existing) return code;
-    attempts++;
-  } while (attempts < 10);
-  // Fallback: use timestamp if collisions persist
-  return Math.floor(1000 + (Date.now() % 9000)).toString();
+  }
+  // 20 collisions in a 900,000-code space means something is wrong with the
+  // index, not that we should hand out a predictable timestamp code.
+  throw new Error('Could not allocate a free room code');
 }
 
 /**

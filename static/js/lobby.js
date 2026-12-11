@@ -56,7 +56,7 @@ const lobby = (() => {
 
   /**
    * Get room by short code (for join by code feature).
-   * @param {string} roomCode - 4-digit room code.
+   * @param {string} roomCode - 6-digit room code.
    * @returns {Promise<object|null>} Room preview data with roomId.
    */
   async function getRoomByCode(roomCode) {

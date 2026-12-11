@@ -3,7 +3,7 @@ Room join flow E2E tests.
 
 Covers:
  1. Host alone → start button is visible but DISABLED (not enough players)
- 2. Guest joins via 4-digit room code → start button becomes ENABLED
+ 2. Guest joins via 6-digit room code → start button becomes ENABLED
  3. Host starts game → both players land on game page
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from tests.e2e.helpers import create_room, navigate_to_root
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 def _get_room_code(host_page: Page, timeout: int = 10_000) -> str:
-    """Return the 4-digit room code shown on the game page."""
+    """Return the 6-digit room code shown on the game page."""
     el = host_page.locator('#room-code-display')
     el.wait_for(state='visible', timeout=timeout)
     # Wait until the placeholder '----' is replaced with a real code
@@ -30,7 +30,7 @@ def _get_room_code(host_page: Page, timeout: int = 10_000) -> str:
 
 
 def _join_via_code(page: Page, room_code: str, player_name: str) -> None:
-    """Navigate to lobby, enter 4-digit code, open modal, fill name, confirm."""
+    """Navigate to lobby, enter 6-digit code, open modal, fill name, confirm."""
     page.locator('#join-room-input').fill(room_code)
     page.locator('#btn-open-join').click()
 
@@ -66,10 +66,10 @@ class TestStartButtonEnforcement:
         """Start button becomes enabled once a second player joins."""
         create_room(host_page, 'trivia', 'Host-Start')
 
-        # Get the 4-digit room code
+        # Get the 6-digit room code
         room_code = _get_room_code(host_page)
-        assert room_code.isdigit() and len(room_code) == 4, (
-            f"Expected 4-digit code, got: '{room_code}'"
+        assert room_code.isdigit() and len(room_code) == 6, (
+            f"Expected 6-digit code, got: '{room_code}'"
         )
 
         # Guest joins using the code
@@ -85,16 +85,16 @@ class TestRoomCodeJoinFlow:
     def test_room_code_displayed_on_game_page(
         self, require_convex, host_page: Page
     ) -> None:
-        """4-digit room code is shown on the game page sidebar."""
+        """6-digit room code is shown on the game page sidebar."""
         create_room(host_page, 'charades', 'Code-Host')
         code = _get_room_code(host_page)
         assert code.isdigit(), f"Room code should be numeric, got: '{code}'"
-        assert len(code) == 4, f"Room code should be 4 digits, got: '{code}' (len={len(code)})"
+        assert len(code) == 6, f"Room code should be 6 digits, got: '{code}' (len={len(code)})"
 
     def test_join_via_4digit_code_navigates_to_game(
         self, require_convex, host_page: Page, player_b_page: Page, base_url: str
     ) -> None:
-        """Guest can enter 4-digit code, open modal, fill name, and reach the game page."""
+        """Guest can enter 6-digit code, open modal, fill name, and reach the game page."""
         create_room(host_page, 'trivia', 'Code-Room-Host')
         room_code = _get_room_code(host_page)
 
@@ -125,7 +125,7 @@ class TestRoomCodeJoinFlow:
     def test_invalid_code_shows_toast(
         self, page: Page
     ) -> None:
-        """Entering a non-existent 4-digit code shows an error toast."""
+        """Entering a non-existent 6-digit code shows an error toast."""
         page.locator('#join-room-input').fill('0000')
         page.locator('#btn-open-join').click()
         toast = page.locator('#toast-container .toast-body').first
@@ -145,14 +145,14 @@ class TestFullLobbyJourney:
 
         # 2. Room code is shown
         room_code = _get_room_code(host_page)
-        assert room_code.isdigit() and len(room_code) == 4
+        assert room_code.isdigit() and len(room_code) == 6
 
         # 3. Start button exists but is disabled (only host)
         btn = host_page.locator('#btn-start-game')
         btn.wait_for(state='visible', timeout=12_000)
         expect(btn).to_be_disabled(timeout=5_000)
 
-        # 4. Guest joins via 4-digit code
+        # 4. Guest joins via 6-digit code
         _join_via_code(player_b_page, room_code, 'Journey-Guest')
         assert '/game/' in player_b_page.url
 
