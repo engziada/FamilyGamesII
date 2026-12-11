@@ -166,3 +166,6 @@ Thumbs.db
 node_modules/
 convex/_generated/
 .vercel
+
+# Local agent worktrees (never commit these)
+.claude/worktrees/
