@@ -9,6 +9,33 @@ from games.pictionary.models import PictionaryGame
 from games.bus_complete.models import BusCompleteGame
 
 
+@pytest.fixture(autouse=True)
+def _no_network(monkeypatch):
+    """Keep these unit tests off the network.
+
+    Both CharadesGame.get_item() and TriviaGame.__init__ reach DataService,
+    which prefetches from external sources when its cache is thin. Each source
+    call carries a 10 second timeout and a 2 second rate limit, so on a machine
+    without the network these tests wait through the whole fetch loop instead
+    of failing: that is why a full run of this file hung at test_next_round and
+    at TriviaGame construction rather than reporting a result.
+    """
+    from services.data_service import DataService
+
+    def _stub_item(self, room_id, game_type, category=None):
+        return {'text': 'stub item', 'category': category or 'default',
+                'question': 'stub question', 'options': ['a', 'b', 'c', 'd'],
+                'answer': 'a'}
+
+    def _stub_items(self, room_id, game_type, category=None, count=1):
+        return [_stub_item(self, room_id, game_type, category) for _ in range(count)]
+
+    monkeypatch.setattr(DataService, 'get_item_for_room', _stub_item, raising=True)
+    monkeypatch.setattr(DataService, 'get_items_for_room', _stub_items, raising=True)
+    monkeypatch.setattr(DataService, 'prefetch_for_room', lambda *a, **k: None, raising=True)
+    monkeypatch.setattr(DataService, '_refetch_items', lambda *a, **k: None, raising=True)
+
+
 # ══════════════════════════════════════════════════════════════════════
 # Charades Regression
 # ══════════════════════════════════════════════════════════════════════
