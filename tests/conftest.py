@@ -1,6 +1,10 @@
 """
 Shared test fixtures for Family Games II test suite.
-Provides mock game rooms, socket clients, and sample data for all game types.
+
+The app-level fixtures (Flask app, test client, Socket.IO client, game_rooms)
+were removed together with tests/test_integration_rapid_fire.py: Flask is now
+HTTP-only and all real-time game logic lives in Convex, so `app` no longer
+exposes `socketio` or `game_rooms`.
 """
 import sys
 import os
@@ -8,47 +12,6 @@ import pytest
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-
-@pytest.fixture
-def app():
-    """Create a Flask test application with SocketIO."""
-    os.environ['FAMILY_GAMES_SKIP_EVENTLET_PATCH'] = '1'
-
-    from app import app as flask_app, socketio, game_rooms
-    flask_app.config['TESTING'] = True
-    flask_app.config['SECRET_KEY'] = 'test-secret-key'
-
-    # Clear game rooms before each test
-    game_rooms.clear()
-
-    yield flask_app
-
-    # Cleanup
-    game_rooms.clear()
-    os.environ.pop('FAMILY_GAMES_SKIP_EVENTLET_PATCH', None)
-
-
-@pytest.fixture
-def client(app):
-    """Create a Flask test client."""
-    return app.test_client()
-
-
-@pytest.fixture
-def socket_client(app):
-    """Create a Flask-SocketIO test client."""
-    from app import socketio
-    return socketio.test_client(app)
-
-
-@pytest.fixture
-def game_rooms():
-    """Direct access to the game_rooms dict."""
-    from app import game_rooms as rooms
-    rooms.clear()
-    yield rooms
-    rooms.clear()
 
 
 # ── Sample Data Fixtures ──────────────────────────────────────────────
